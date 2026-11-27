@@ -43,10 +43,18 @@ struct MenuBarPanel: View {
         let snippets = snippets
 
         VStack(spacing: 0) {
-            header
-                .padding(.horizontal, 14)
-                .padding(.top, 14)
-                .padding(.bottom, 10)
+            if state.status == .needsAccess {
+                // Without access, the header itself becomes the orange notice, button on the right.
+                accessHeader
+                    .padding(.horizontal, 12)
+                    .padding(.top, 12)
+                    .padding(.bottom, 10)
+            } else {
+                header
+                    .padding(.horizontal, 14)
+                    .padding(.top, 14)
+                    .padding(.bottom, 10)
+            }
 
             if let update = state.updates.availableUpdate {
                 Button {
@@ -138,7 +146,7 @@ struct MenuBarPanel: View {
                 Text("Quill").font(.headline)
                 HStack(spacing: 5) {
                     Circle()
-                        .fill(state.status == .on ? Color.green : state.status == .needsAccess || state.status == .off ? Color.red : Color.orange)
+                        .fill(state.status == .on ? Color.green : state.status == .off ? Color.red : Color.orange)
                         .frame(width: 7, height: 7)
                         .accessibilityHidden(true)
                     Text(statusTitle)
@@ -150,22 +158,7 @@ struct MenuBarPanel: View {
 
             Spacer()
 
-            if state.status == .needsAccess {
-                Button {
-                    state.requestAccess()
-                    state.openAccessibilitySettings()
-                } label: {
-                    Text("Allow Access")
-                        .font(.callout.weight(.semibold))
-                        .foregroundStyle(Color.black.opacity(0.85))
-                        .padding(.horizontal, 12)
-                        .frame(height: 26)
-                        .background(Color.orange, in: Capsule())
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .focusEffectDisabled()
-            } else {
+            if state.status != .needsAccess {
                 Menu {
                     if state.isPaused {
                         Button("Resume Now", systemImage: "play.fill") { state.setOn(true) }
@@ -197,12 +190,55 @@ struct MenuBarPanel: View {
         }
     }
 
+    /// The header without Accessibility access: an orange notice in the main window's style.
+    private var accessHeader: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "hand.raised.fill")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 30, height: 30)
+                .background(Color.orange, in: RoundedRectangle(cornerRadius: 30 * 0.28, style: .continuous))
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("Quill Is Off").font(.headline)
+                Text("Allow Accessibility access to expand quills.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 8)
+            Button {
+                state.requestAccess()
+                state.openAccessibilitySettings()
+            } label: {
+                Text("Allow Access…")
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(Color.black.opacity(0.85))
+                    .padding(.horizontal, 12)
+                    .frame(height: 26)
+                    .background(Color.orange, in: Capsule())
+                    .contentShape(Capsule())
+            }
+            .buttonStyle(.plain)
+            .focusEffectDisabled()
+            .fixedSize()
+        }
+        .padding(12)
+        .background(Color.orange.opacity(0.12), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .strokeBorder(Color.orange.opacity(0.35), lineWidth: 1)
+        }
+        .accessibilityElement(children: .contain)
+    }
+
     private var statusColor: Color {
         switch state.status {
         case .on: .accentColor
         case .off: .gray
         case .pausedUntil, .pausedInApp: .orange
-        case .needsAccess: .red
+        case .needsAccess: .gray
         }
     }
 

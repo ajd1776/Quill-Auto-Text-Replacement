@@ -822,7 +822,7 @@ private struct SidebarSummary: View {
 }
 
 /// Shown at the top of the sidebar until Quill has Accessibility access.
-private struct AccessCallout: View {
+struct AccessCallout: View {
     @Environment(AppState.self) private var state
 
     var body: some View {
