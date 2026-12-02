@@ -21,25 +21,27 @@ struct SnippetDetailView: View {
     private var tint: Color { state.store.tint(for: snippet) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 12) {
             header
-            editorArea
-            if TokenRenderer.containsTokens(snippet.expansion) {
-                tokenPreview
+            // The text and the options each sit in a rounded card, like Feishin's sections.
+            VStack(spacing: 0) {
+                editorArea
+                if TokenRenderer.containsTokens(snippet.expansion) {
+                    tokenPreview
+                        .padding(.horizontal, 12)
+                        .padding(.bottom, 12)
+                }
             }
+            .background(Surface.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             footer
         }
-        .background(Surface.editor)
+        .padding(.horizontal, 16)
+        .padding(.bottom, 4)
+        .background(Surface.page)
         .navigationTitle(isDraft || snippet.trigger.isEmpty ? "New Quill" : snippet.trigger)
         .toolbar {
             if !isDraft {
                 ToolbarItemGroup(placement: .primaryAction) {
-                    Button("Copy Text", systemImage: "doc.on.doc") {
-                        state.copyExpansion(snippet.id)
-                    }
-                    .help("Copy Text")
-                    .disabled(snippet.expansion.isEmpty)
-
                     Button("Delete Quill", systemImage: "trash", action: onDelete)
                         .help("Delete Quill")
                 }
@@ -52,84 +54,143 @@ struct SnippetDetailView: View {
 
     // MARK: Header
 
+    /// A Feishin-style header: big icon, a small caps line, the shortcut as a large title, a stats
+    /// line, then white pill buttons.
     private var header: some View {
         let problem = isDraft ? state.store.problem(withNew: snippet) : state.store.problem(with: snippet)
 
-        return HStack(alignment: .center, spacing: 16) {
+        return HStack(alignment: .center, spacing: 22) {
             Button {
                 if !isDraft { state.appearanceTarget = .snippet(snippet.id) }
             } label: {
-                SnippetIcon(symbol: snippet.symbol ?? group?.symbol ?? (isDraft ? "plus" : nil), color: tint, size: 52)
-                    .overlay(alignment: .bottomTrailing) {
-                        if !isDraft {
-                            Image(systemName: "pencil.circle.fill")
-                                .font(.system(size: 16))
-                                .foregroundStyle(.white, tint)
-                                .offset(x: 4, y: 4)
-                        }
-                    }
+                SnippetIcon(symbol: snippet.symbol ?? group?.symbol ?? (isDraft ? "plus" : nil), color: tint, size: 112)
             }
             .buttonStyle(.plain)
             .disabled(isDraft)
             .help(isDraft ? "Choose an icon and colour after creating the quill" : "Change Icon and Colour")
             .accessibilityLabel("Change icon and colour")
 
-            VStack(alignment: .leading, spacing: 5) {
-                HStack(spacing: 10) {
-                    if !isDraft {
-                        StatusDot(isOn: state.store.isActive(snippet), help: statusHelp)
-                    }
-                    TextField("Shortcut", text: $snippet.trigger, prompt: Text(isDraft ? "New shortcut" : "Shortcut"))
-                        .textFieldStyle(.plain)
-                        .font(.system(size: 28, weight: .bold, design: .monospaced))
-                        .focused($isTriggerFocused)
-                        .autocorrectionDisabled()
-                        .accessibilityLabel("Shortcut")
-                        .onSubmit { if isDraft { state.createDraft() } }
-                }
+            VStack(alignment: .leading, spacing: 8) {
+                Text(eyebrow)
+                    .font(.system(size: 11, weight: .bold))
+                    .tracking(0.8)
+                    .foregroundStyle(.secondary)
 
-                if let problem {
-                    // On the new-quill page the first two are steps, not warnings.
-                    let isStep = isDraft && (snippet.trigger.isEmpty || snippet.expansion.isEmpty)
-                    Label(problem, systemImage: isStep ? "info.circle" : "exclamationmark.triangle.fill")
-                        .font(.callout.weight(isStep ? .regular : .semibold))
-                        .foregroundStyle(isStep ? AnyShapeStyle(.secondary) : AnyShapeStyle(.orange))
-                        .lineLimit(1)
-                        .accessibilityIdentifier("quill-problem")
-                }
+                TextField("Shortcut", text: $snippet.trigger, prompt: Text(isDraft ? "New shortcut" : "Shortcut"))
+                    .textFieldStyle(.plain)
+                    .font(.system(size: 40, weight: .heavy))
+                    .focused($isTriggerFocused)
+                    .autocorrectionDisabled()
+                    .accessibilityLabel("Shortcut")
+                    .onSubmit { if isDraft { state.createDraft() } }
+
+                statsLine(problem: problem)
 
                 notesField
+
+                actionPills(problem: problem)
                     .padding(.top, 4)
             }
 
             Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 12)
+        .padding(.top, 22)
+        .padding(.bottom, 6)
+    }
 
-            if isDraft {
-                HStack(spacing: 8) {
-                    if !snippet.trigger.isEmpty || !snippet.expansion.isEmpty || !snippet.notes.isEmpty {
-                        Button("Clear", action: onDelete)
-                            .controlSize(.large)
-                            .help("Start again")
-                    }
-                    Button("Create Quill") { state.createDraft() }
-                        .primaryActionStyle()
-                        .controlSize(.large)
-                        .keyboardShortcut(.return, modifiers: .command)
-                        .disabled(problem != nil)
-                        .help(problem ?? "Create this quill (⌘Return)")
-                        .accessibilityIdentifier("create-quill")
-                }
-            } else {
-                Toggle("Quill on", isOn: $snippet.isEnabled)
-                    .toggleStyle(.switch)
-                    .labelsHidden()
-                    .help(snippet.isEnabled ? "Turn Off" : "Turn On")
-                    .accessibilityLabel("Quill on")
+    /// "QUILL · SHOP", or "NEW QUILL".
+    private var eyebrow: String {
+        if isDraft { return "NEW QUILL" }
+        if let group { return "QUILL · \(group.name.uppercased())" }
+        return "QUILL"
+    }
+
+    /// Bold numbers with quiet labels, then a status badge (or what's still needed).
+    @ViewBuilder
+    private func statsLine(problem: String?) -> some View {
+        HStack(spacing: 14) {
+            if !isDraft {
+                stat(snippet.useCount.formatted(), snippet.useCount == 1 ? "use" : "uses")
+                stat(snippet.keysSaved.formatted(), "keys saved")
+            }
+            stat(snippet.expansion.count.formatted(), snippet.expansion.count == 1 ? "character" : "characters")
+
+            if let problem {
+                let isStep = isDraft && (snippet.trigger.isEmpty || snippet.expansion.isEmpty)
+                Label(problem, systemImage: isStep ? "info.circle" : "exclamationmark.triangle.fill")
+                    .font(.callout.weight(isStep ? .regular : .semibold))
+                    .foregroundStyle(isStep ? AnyShapeStyle(.secondary) : AnyShapeStyle(.orange))
+                    .lineLimit(1)
+                    .accessibilityIdentifier("quill-problem")
+            } else if !isDraft {
+                let isOn = state.store.isActive(snippet)
+                Label(isOn ? "On" : "Off", systemImage: "circle.fill")
+                    .labelStyle(StatusBadgeStyle())
+                    .foregroundStyle(isOn ? Color.green : Color.red)
+                    .help(statusHelp)
+                    .accessibilityIdentifier("quill-status")
             }
         }
-        .padding(.horizontal, inset)
-        .padding(.top, 26)
-        .padding(.bottom, 10)
+    }
+
+    private func stat(_ value: String, _ label: String) -> some View {
+        (Text(value).fontWeight(.bold).foregroundStyle(.primary) + Text(" \(label)").foregroundStyle(.secondary))
+            .font(.callout)
+            .monospacedDigit()
+            .lineLimit(1)
+    }
+
+    /// White pill buttons with SF Symbols, like Feishin's Play / Next / Last.
+    @ViewBuilder
+    private func actionPills(problem: String?) -> some View {
+        HStack(spacing: 10) {
+            if isDraft {
+                Button { state.createDraft() } label: {
+                    WhitePill(title: "Create Quill", symbol: "plus")
+                }
+                .buttonStyle(.plain)
+                .keyboardShortcut(.return, modifiers: .command)
+                .disabled(problem != nil)
+                .opacity(problem == nil ? 1 : 0.45)
+                .help(problem ?? "Create this quill (⌘Return)")
+                .accessibilityIdentifier("create-quill")
+
+                if !snippet.trigger.isEmpty || !snippet.expansion.isEmpty || !snippet.notes.isEmpty {
+                    Button(action: onDelete) { WhitePill(title: "Clear", symbol: "xmark", isQuiet: true) }
+                        .buttonStyle(.plain)
+                        .help("Start again")
+                }
+            } else {
+                Button { state.copyExpansion(snippet.id) } label: {
+                    WhitePill(title: "Copy", symbol: "doc.on.doc")
+                }
+                .buttonStyle(.plain)
+                .disabled(snippet.expansion.isEmpty)
+                .help("Copy the text")
+
+                Button { state.appearanceTarget = .snippet(snippet.id) } label: {
+                    WhitePill(title: "Edit", symbol: "pencil")
+                }
+                .buttonStyle(.plain)
+                .help("Edit shortcut, text, notes, group, colour and icon")
+
+                Button { snippet.isEnabled.toggle() } label: {
+                    WhitePill(title: snippet.isEnabled ? "Turn Off" : "Turn On", symbol: "power")
+                }
+                .buttonStyle(.plain)
+                .help(snippet.isEnabled ? "Turn Off" : "Turn On")
+                .accessibilityLabel("Quill on")
+                .accessibilityValue(snippet.isEnabled ? "On" : "Off")
+
+                Button { state.showFiringRange() } label: {
+                    WhitePill(title: "Try It", symbol: "scope", isQuiet: true)
+                }
+                .buttonStyle(.plain)
+                .help("Try it in the Firing Range")
+            }
+        }
+        .focusEffectDisabled()
     }
 
     private var statusHelp: String {
@@ -182,7 +243,7 @@ struct SnippetDetailView: View {
 
                 Spacer()
 
-                Text(isDraft ? countText : countText + " · " + usageText)
+                Text(countText)
                     .font(.caption)
                     .monospacedDigit()
                     .foregroundStyle(.tertiary)
@@ -221,8 +282,6 @@ struct SnippetDetailView: View {
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
         .background(tint.opacity(0.09), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .padding(.horizontal, inset - 14)
-        .padding(.bottom, 4)
     }
 
     /// Shows where {cursor} will leave the cursor with a bar.
@@ -240,10 +299,10 @@ struct SnippetDetailView: View {
             optionPills
             ScrollView(.horizontal, showsIndicators: false) { optionPills }
         }
-        .padding(.horizontal, inset)
-        .padding(.top, 8)
-        .padding(.bottom, 14)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Surface.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
     /// The quill's options as one row of coloured pills, each a menu.
@@ -394,6 +453,36 @@ struct SnippetDetailView: View {
     private var lastUsedText: String {
         guard let lastUsed = snippet.lastUsed else { return "Never used" }
         return "Last used " + lastUsed.formatted(.relative(presentation: .named))
+    }
+}
+
+/// Feishin's white capsule button: dark text and an SF Symbol on white, or a quiet grey one.
+private struct WhitePill: View {
+    let title: String
+    let symbol: String
+    var isQuiet = false
+
+    var body: some View {
+        Label(title, systemImage: symbol)
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(isQuiet ? Color.primary : Color.black)
+            .padding(.horizontal, 16)
+            .frame(height: 32)
+            .background(isQuiet ? AnyShapeStyle(Color.primary.opacity(0.1)) : AnyShapeStyle(Color.white), in: Capsule())
+            .contentShape(Capsule())
+    }
+}
+
+/// A small tinted capsule with a dot, like Feishin's genre badge.
+private struct StatusBadgeStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 5) {
+            configuration.icon.font(.system(size: 6))
+            configuration.title.font(.caption.weight(.semibold))
+        }
+        .padding(.horizontal, 8)
+        .frame(height: 20)
+        .background(.foreground.opacity(0.15), in: Capsule())
     }
 }
 

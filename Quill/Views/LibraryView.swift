@@ -158,9 +158,9 @@ struct LibraryView: View {
 
             // Collapsing is done with our own larger arrow, so sections are plain and rows are skipped when collapsed.
             if !loose.isEmpty || store.groups.isEmpty {
+                // Each group is one rounded card, like Feishin's sidebar: its header row, then its quills.
+                let showsLoose = ungroupedExpanded || isSearching
                 Section {
-                    if ungroupedExpanded || isSearching { rows(for: loose) }
-                } header: {
                     DropHeader(groupID: nil) {
                         HStack(spacing: 8) {
                             Text(store.groups.isEmpty ? "Quills" : "Ungrouped")
@@ -178,6 +178,8 @@ struct LibraryView: View {
                         .accessibilityAddTraits(.isHeader)
                         .accessibilityAction(named: ungroupedExpanded ? "Collapse" : "Expand") { ungroupedExpanded.toggle() }
                     }
+                    .cardHeaderRow(isOnly: !showsLoose || loose.isEmpty)
+                    if showsLoose { rows(for: loose) }
                 }
                 .collapsible(false)
             }
@@ -186,12 +188,13 @@ struct LibraryView: View {
                 let all = store.snippets(in: group.id)
                 let snippets = visible(all)
                 if !isSearching || !snippets.isEmpty {
+                    let showsRows = group.isExpanded || isSearching
                     Section {
-                        if group.isExpanded || isSearching { rows(for: snippets) }
-                    } header: {
                         DropHeader(groupID: group.id) {
                             GroupHeader(group: group, count: all.count)
                         }
+                        .cardHeaderRow(isOnly: !showsRows || snippets.isEmpty)
+                        if showsRows { rows(for: snippets) }
                     }
                     .collapsible(false)
                 }
@@ -288,6 +291,7 @@ struct LibraryView: View {
     @ViewBuilder
     private func rows(for snippets: [Snippet]) -> some View {
         ForEach(snippets) { snippet in
+            let isLast = snippet.id == snippets.last?.id
             SnippetRow(
                 snippet: snippet,
                 group: store.group(for: snippet),
@@ -308,6 +312,8 @@ struct LibraryView: View {
             .contextMenu {
                 SnippetActionsMenu(ids: contextIDs(for: snippet), onDelete: delete)
             }
+            .padding(.bottom, isLast ? CardSlice.gap : 0)
+            .listRowBackground(CardSlice(position: isLast ? .bottom : .middle))
         }
     }
 
@@ -533,6 +539,42 @@ struct TabLabel: View {
     }
 }
 
+/// One slice of a sidebar card: a group's header row is the top, its quills the middle, the
+/// last quill the bottom. Together they draw one rounded card per group, like Feishin's sidebar.
+struct CardSlice: View {
+    enum Position { case top, middle, bottom, only }
+    let position: Position
+
+    /// Space between cards, split between one card's bottom and the next card's top.
+    static let gap: CGFloat = 3
+    static let radius: CGFloat = 14
+
+    var body: some View {
+        let top = position == .top || position == .only
+        let bottom = position == .bottom || position == .only
+        UnevenRoundedRectangle(topLeadingRadius: top ? Self.radius : 0, bottomLeadingRadius: bottom ? Self.radius : 0,
+                               bottomTrailingRadius: bottom ? Self.radius : 0, topTrailingRadius: top ? Self.radius : 0,
+                               style: .continuous)
+            .fill(Surface.card)
+            .padding(.horizontal, 8)
+            .padding(.top, top ? Self.gap : 0)
+            .padding(.bottom, bottom ? Self.gap : 0)
+    }
+}
+
+private extension View {
+    /// A group's header as the first row of its card: not selectable, and spaced for the card's gap.
+    func cardHeaderRow(isOnly: Bool) -> some View {
+        self
+            .padding(.top, CardSlice.gap + 4)
+            .padding(.bottom, isOnly ? CardSlice.gap + 4 : 2)
+            .padding(.horizontal, 6)
+            .selectionDisabled()
+            .listRowSeparator(.hidden)
+            .listRowBackground(CardSlice(position: isOnly ? .only : .top))
+    }
+}
+
 private struct GroupHeader: View {
     let group: SnippetGroup
     let count: Int
@@ -592,7 +634,9 @@ private struct GroupHeader: View {
             } label: {
                 HeaderSymbol(name: "ellipsis.circle")
             }
-            .menuStyle(.borderlessButton)
+            // A plain button-style menu: a borderless one doesn't draw inside a list row.
+            .menuStyle(.button)
+            .buttonStyle(.plain)
             .menuIndicator(.hidden)
             .fixedSize()
             .help("Group Options")
