@@ -552,10 +552,17 @@ struct CardSlice: View {
     var body: some View {
         let top = position == .top || position == .only
         let bottom = position == .bottom || position == .only
-        UnevenRoundedRectangle(topLeadingRadius: top ? Self.radius : 0, bottomLeadingRadius: bottom ? Self.radius : 0,
-                               bottomTrailingRadius: bottom ? Self.radius : 0, topTrailingRadius: top ? Self.radius : 0,
-                               style: .continuous)
-            .fill(Surface.card)
+        // Glass can't span list rows, so each slice draws the same frosted fill and edge highlight,
+        // running past its inner edges and clipped there: the slices join into one seamless card.
+        let shape = UnevenRoundedRectangle(topLeadingRadius: top ? Self.radius : 0, bottomLeadingRadius: bottom ? Self.radius : 0,
+                                           bottomTrailingRadius: bottom ? Self.radius : 0, topTrailingRadius: top ? Self.radius : 0,
+                                           style: .continuous)
+        shape
+            .fill(.white.opacity(0.06))
+            .overlay(shape.strokeBorder(.white.opacity(0.14), lineWidth: 0.75))
+            .padding(.top, top ? 0 : -2)
+            .padding(.bottom, bottom ? 0 : -2)
+            .clipped()
             .padding(.horizontal, 8)
             .padding(.top, top ? Self.gap : 0)
             .padding(.bottom, bottom ? Self.gap : 0)

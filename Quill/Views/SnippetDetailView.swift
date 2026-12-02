@@ -32,7 +32,7 @@ struct SnippetDetailView: View {
                         .padding(.bottom, 12)
                 }
             }
-            .background(Surface.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .glassCard()
             footer
         }
         .padding(.horizontal, 16)
@@ -302,7 +302,7 @@ struct SnippetDetailView: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Surface.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .glassCard()
     }
 
     /// The quill's options as one row of coloured pills, each a menu.

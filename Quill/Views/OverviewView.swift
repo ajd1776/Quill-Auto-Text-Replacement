@@ -353,7 +353,7 @@ private struct StatTile: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .background(Surface.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .glassCard()
         .accessibilityElement(children: .combine)
     }
 }
@@ -373,7 +373,7 @@ private struct Card<Content: View>: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(16)
-        .background(Surface.card, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .glassCard()
     }
 }
 

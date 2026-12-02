@@ -90,7 +90,7 @@ struct FiringRangeView: View {
                 .scrollContentBackground(.hidden)
                 .padding(10)
                 .focused($isTyping)
-                .background(Surface.editor, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .glassCard()
                 .overlay(alignment: .topLeading) {
                     if text.isEmpty {
                         Text("Type a shortcut, such as \(state.store.activeSnippets.first?.trigger ?? "eml"), then a space.")
@@ -119,8 +119,9 @@ struct FiringRangeView: View {
                 TextField("Search Quills", text: $search)
                     .textFieldStyle(.plain)
             }
-            .padding(8)
-            .background(Surface.card, in: RoundedRectangle(cornerRadius: 8))
+            .padding(.horizontal, 12)
+            .frame(height: 32)
+            .glassCard(in: Capsule())
             .padding(12)
 
             List {
@@ -184,7 +185,7 @@ private struct ScoreTile: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(Surface.card, in: RoundedRectangle(cornerRadius: 10))
+        .glassCard()
         .accessibilityElement(children: .combine)
     }
 }

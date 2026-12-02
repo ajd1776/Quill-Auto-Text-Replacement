@@ -291,7 +291,7 @@ struct MenuBarPanel: View {
         }
         .padding(.horizontal, 12)
         .frame(height: 32)
-        .background(Surface.card, in: Capsule())
+        .glassCard(in: Capsule())
     }
 
     private var chips: some View {

@@ -24,9 +24,32 @@ extension View {
         modifier(FloatingBar())
     }
 
+    /// A section card: Liquid Glass in a rounded rectangle on macOS 26 and later, the solid card
+    /// colour before. Used for every card and section, to match the glass tab bar and search field.
+    func glassCard(cornerRadius: CGFloat = 18) -> some View {
+        modifier(GlassCard(shape: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)))
+    }
+
+    /// The same glass in any shape, such as a capsule or one slice of a sidebar card.
+    func glassCard<S: Shape>(in shape: S) -> some View {
+        modifier(GlassCard(shape: shape))
+    }
+
     /// Tells AppState when a window opens and closes, so Quill can show or hide its Dock icon.
     func tracksWindow(_ id: String) -> some View {
         modifier(WindowTracker(id: id))
+    }
+}
+
+private struct GlassCard<S: Shape>: ViewModifier {
+    let shape: S
+
+    func body(content: Content) -> some View {
+        if #available(macOS 26.0, *) {
+            content.glassEffect(.regular, in: shape)
+        } else {
+            content.background(Surface.card, in: shape)
+        }
     }
 }
 
