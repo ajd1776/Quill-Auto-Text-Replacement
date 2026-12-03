@@ -31,7 +31,7 @@ extension View {
     }
 
     /// The same glass in any shape, such as a capsule or one slice of a sidebar card.
-    func glassCard<S: Shape>(in shape: S) -> some View {
+    func glassCard<S: InsettableShape>(in shape: S) -> some View {
         modifier(GlassCard(shape: shape))
     }
 
@@ -41,16 +41,16 @@ extension View {
     }
 }
 
-private struct GlassCard<S: Shape>: ViewModifier {
+/// Every card and section uses this one look: a frosted fill with a fine edge highlight.
+/// Real Liquid Glass changes shade with whatever is behind it, so cards drifted between black
+/// and grey; this stays identical everywhere. Real glass is kept for the floating bars.
+private struct GlassCard<S: InsettableShape>: ViewModifier {
     let shape: S
 
     func body(content: Content) -> some View {
-        if #available(macOS 26.0, *) {
-            // Tinted dark so cards stay deep on the near-black page rather than turning grey.
-            content.glassEffect(.regular.tint(Color.black.opacity(0.35)), in: shape)
-        } else {
-            content.background(Surface.card, in: shape)
-        }
+        content
+            .background(shape.fill(Surface.cardFill))
+            .overlay(shape.strokeBorder(Surface.cardEdge, lineWidth: 0.75).allowsHitTesting(false))
     }
 }
 
@@ -130,6 +130,16 @@ enum Surface {
     static let sidebar = dynamic(light: .windowBackgroundColor, dark: 0x08080A)
     /// Cards and tiles on a page.
     static let card = dynamic(light: NSColor.labelColor.withAlphaComponent(0.05), dark: 0x1C1C20)
+    /// The fill and edge highlight of every card and section, in both appearances.
+    static let cardFill = Color(nsColor: NSColor(name: nil) { appearance in
+        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            ? NSColor(white: 1, alpha: 0.06) : NSColor(white: 0, alpha: 0.04)
+    })
+    static let cardEdge = Color(nsColor: NSColor(name: nil) { appearance in
+        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
+            ? NSColor(white: 1, alpha: 0.14) : NSColor(white: 0, alpha: 0.1)
+    })
+
     /// The floating tab bars.
     static let bar = dynamic(light: .windowBackgroundColor, dark: 0x1A1A1E)
 

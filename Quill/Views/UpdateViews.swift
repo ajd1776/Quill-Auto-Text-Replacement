@@ -27,7 +27,7 @@ struct UpdateSheet: View {
                     .padding(14)
             }
             .frame(height: 220)
-            .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .glassCard(cornerRadius: 12)
 
             Label("After installing, click Open Anyway in Privacy & Security, then switch Quill back on under Accessibility.",
                   systemImage: "info.circle")

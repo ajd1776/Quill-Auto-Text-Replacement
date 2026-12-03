@@ -78,7 +78,7 @@ private struct PackCard: View {
             }
         }
         .padding(14)
-        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .glassCard(cornerRadius: 14)
         .overlay {
             if installed != nil {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)

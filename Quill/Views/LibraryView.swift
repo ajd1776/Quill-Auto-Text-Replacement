@@ -559,14 +559,37 @@ struct CardSlice: View {
                                            bottomTrailingRadius: bottom ? Self.radius : 0, topTrailingRadius: top ? Self.radius : 0,
                                            style: .continuous)
         shape
-            .fill(.white.opacity(0.06))
-            .overlay(shape.strokeBorder(.white.opacity(0.14), lineWidth: 0.75))
+            .fill(Surface.cardFill)
+            .overlay(shape.strokeBorder(Surface.cardEdge, lineWidth: 0.75))
             .padding(.top, top ? 0 : -2)
             .padding(.bottom, bottom ? 0 : -2)
             .clipped()
             .padding(.horizontal, 8)
             .padding(.top, top ? Self.gap : 0)
             .padding(.bottom, bottom ? Self.gap : 0)
+    }
+}
+
+extension View {
+    /// One row of a card in a list: the first and last rows round its corners and space it out.
+    func cardRow(isFirst: Bool, isLast: Bool) -> some View {
+        self
+            .padding(.horizontal, 8)
+            .padding(.top, isFirst ? CardSlice.gap + 2 : 0)
+            .padding(.bottom, isLast ? CardSlice.gap + 2 : 0)
+            .listRowSeparator(.hidden)
+            .listRowBackground(CardSlice(position: isFirst && isLast ? .only : isFirst ? .top : isLast ? .bottom : .middle))
+    }
+
+    /// A plain section title row above a card, in place of a sticky header on a grey band.
+    func cardTitleRow() -> some View {
+        self
+            .font(.headline)
+            .padding(.horizontal, 14)
+            .padding(.top, 10)
+            .selectionDisabled()
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
     }
 }
 

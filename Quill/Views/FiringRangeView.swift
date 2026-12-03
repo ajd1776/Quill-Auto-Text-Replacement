@@ -125,7 +125,8 @@ struct FiringRangeView: View {
             .padding(12)
 
             List {
-                Section("Your Quills") {
+                Section {
+                    Text("Your Quills").cardTitleRow()
                     ForEach(quills) { quill in
                         Button { fire(quill) } label: {
                             CheatRow(quill: quill, tint: state.store.tint(for: quill), symbol: quill.symbol ?? state.store.group(for: quill)?.symbol)
@@ -133,6 +134,7 @@ struct FiringRangeView: View {
                         .buttonStyle(.plain)
                         .help("Fire \(quill.trigger) into the practice text")
                         .accessibilityHint("Types its text into the practice area")
+                        .cardRow(isFirst: quill.id == quills.first?.id, isLast: quill.id == quills.last?.id)
                     }
                     if quills.isEmpty {
                         Text(search.isEmpty ? "No quills are switched on." : "No matches.")
@@ -140,8 +142,10 @@ struct FiringRangeView: View {
                     }
                 }
                 if !state.rangeHits.isEmpty {
-                    Section("Recent Hits") {
-                        ForEach(state.rangeHits.prefix(8)) { hit in
+                    Section {
+                        Text("Recent Hits").cardTitleRow()
+                        let hits = Array(state.rangeHits.prefix(8))
+                        ForEach(hits) { hit in
                             HStack {
                                 Text(hit.trigger).font(.body.monospaced())
                                 Spacer()
@@ -150,6 +154,7 @@ struct FiringRangeView: View {
                                     .foregroundStyle(.secondary)
                                     .monospacedDigit()
                             }
+                            .cardRow(isFirst: hit.id == hits.first?.id, isLast: hit.id == hits.last?.id)
                         }
                     }
                 }

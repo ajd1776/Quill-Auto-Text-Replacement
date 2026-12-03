@@ -120,7 +120,7 @@ struct WelcomeView: View {
                 .toggleStyle(.switch)
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .glassCard(cornerRadius: 12)
         }
     }
 
@@ -160,7 +160,7 @@ struct WelcomeView: View {
                         .padding(12)
                 }
             }
-            .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .glassCard(cornerRadius: 12)
         }
         .onAppear(perform: loadReplacements)
     }
@@ -343,7 +343,7 @@ private struct SpacingChoice: View {
                 Spacer(minLength: 0)
             }
             .padding(12)
-            .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .glassCard(cornerRadius: 12)
             .overlay {
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
                     .strokeBorder(isSelected ? Color.accentColor : .clear, lineWidth: 2)
