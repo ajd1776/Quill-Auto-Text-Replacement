@@ -46,7 +46,8 @@ private struct GlassCard<S: Shape>: ViewModifier {
 
     func body(content: Content) -> some View {
         if #available(macOS 26.0, *) {
-            content.glassEffect(.regular, in: shape)
+            // Tinted dark so cards stay deep on the near-black page rather than turning grey.
+            content.glassEffect(.regular.tint(Color.black.opacity(0.35)), in: shape)
         } else {
             content.background(Surface.card, in: shape)
         }
@@ -122,11 +123,11 @@ private struct WindowTracker: ViewModifier {
 /// than macOS's defaults, close to black, with the layers still apart.
 enum Surface {
     /// Page backgrounds: Stats, History, Settings, the Firing Range, the empty editor.
-    static let page = dynamic(light: .windowBackgroundColor, dark: 0x111113)
+    static let page = dynamic(light: .windowBackgroundColor, dark: 0x08080A)
     /// Where text is typed: the editor and the practice area.
-    static let editor = dynamic(light: .textBackgroundColor, dark: 0x0C0C0E)
+    static let editor = dynamic(light: .textBackgroundColor, dark: 0x060607)
     /// The quills sidebar (dark mode only; light keeps the system sidebar).
-    static let sidebar = dynamic(light: .windowBackgroundColor, dark: 0x161619)
+    static let sidebar = dynamic(light: .windowBackgroundColor, dark: 0x08080A)
     /// Cards and tiles on a page.
     static let card = dynamic(light: NSColor.labelColor.withAlphaComponent(0.05), dark: 0x1C1C20)
     /// The floating tab bars.
@@ -138,5 +139,75 @@ enum Surface {
         return Color(nsColor: NSColor(name: nil) { appearance in
             appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? darkColor : light
         })
+    }
+}
+
+
+// MARK: - Glass settings sections
+
+/// Settings sections as glass cards: each section's rows in one rounded glass card, with its
+/// header above and footer below, instead of macOS's grey grouped boxes.
+struct GlassFormStyle: FormStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        VStack(alignment: .leading, spacing: 20) {
+            ForEach(sections: configuration.content) { section in
+                VStack(alignment: .leading, spacing: 8) {
+                    if !section.header.isEmpty {
+                        VStack(alignment: .leading, spacing: 0) { section.header }
+                            .font(.headline)
+                            .padding(.horizontal, 6)
+                    }
+                    let rows = section.content
+                    if !rows.isEmpty {
+                        VStack(alignment: .leading, spacing: 0) {
+                            ForEach(rows) { row in
+                                if row.id != rows.first?.id {
+                                    Divider().padding(.leading, 14)
+                                }
+                                row
+                                    .padding(.horizontal, 14)
+                                    .padding(.vertical, 10)
+                                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                            }
+                        }
+                        .glassCard(cornerRadius: 16)
+                    }
+                    if !section.footer.isEmpty {
+                        VStack(alignment: .leading, spacing: 0) { section.footer }
+                            .font(.callout)
+                            .foregroundStyle(.secondary)
+                            .padding(.horizontal, 6)
+                    }
+                }
+            }
+        }
+        .toggleStyle(SpreadSwitchStyle())
+        .labeledContentStyle(SpreadLabeledContentStyle())
+        .padding(.horizontal, 20)
+        .padding(.vertical, 16)
+    }
+}
+
+/// A settings switch: label on the left, switch on the right, as in a grouped form.
+struct SpreadSwitchStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack {
+            configuration.label
+            Spacer(minLength: 12)
+            Toggle("", isOn: configuration.$isOn)
+                .toggleStyle(.switch)
+                .labelsHidden()
+        }
+    }
+}
+
+/// Label on the left, value or control on the right.
+struct SpreadLabeledContentStyle: LabeledContentStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack {
+            configuration.label
+            Spacer(minLength: 12)
+            configuration.content
+        }
     }
 }

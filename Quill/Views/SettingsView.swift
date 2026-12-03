@@ -77,9 +77,7 @@ private struct SettingsTabBar: View {
 /// Settings panes share one look: grouped, not scrolling, sized to their content.
 private extension View {
     func settingsPaneStyle() -> some View {
-        formStyle(.grouped)
-            .scrollContentBackground(.hidden)
-            .scrollDisabled(true)
+        formStyle(GlassFormStyle())
             .fixedSize(horizontal: false, vertical: true)
     }
 }
@@ -111,18 +109,22 @@ struct GeneralSettingsPane: View {
             Section {
                 Toggle("Launch at login", isOn: $launchesAtLogin)
                     .onChange(of: launchesAtLogin) { _, newValue in setLaunchAtLogin(newValue) }
-                Picker("Menu bar icon", selection: Binding(
-                    get: { state.menuBarIcon },
-                    set: { state.menuBarIcon = $0 }
-                )) {
-                    ForEach(MenuBarIcon.allCases) { icon in
-                        Label {
-                            Text(icon.title)
-                        } icon: {
-                            Image(nsImage: icon.image(isOn: true))
+                LabeledContent("Menu bar icon") {
+                    Picker("Menu bar icon", selection: Binding(
+                        get: { state.menuBarIcon },
+                        set: { state.menuBarIcon = $0 }
+                    )) {
+                        ForEach(MenuBarIcon.allCases) { icon in
+                            Label {
+                                Text(icon.title)
+                            } icon: {
+                                Image(nsImage: icon.image(isOn: true))
+                            }
+                            .tag(icon)
                         }
-                        .tag(icon)
                     }
+                    .labelsHidden()
+                    .fixedSize()
                 }
                 .disabled(!showsMenuBarExtra)
                 Toggle("Show in menu bar", isOn: $showsMenuBarExtra)
@@ -382,16 +384,20 @@ struct EffectsSettingsPane: View {
             }
 
             Section {
-                Picker("Sound", selection: Binding(
-                    get: { state.soundName },
-                    set: { name in
-                        state.soundName = name
-                        state.playSound()
+                LabeledContent("Sound") {
+                    Picker("Sound", selection: Binding(
+                        get: { state.soundName },
+                        set: { name in
+                            state.soundName = name
+                            state.playSound()
+                        }
+                    )) {
+                        Text("None").tag(String?.none)
+                        Divider()
+                        ForEach(AppState.systemSounds, id: \.self) { Text($0).tag(Optional($0)) }
                     }
-                )) {
-                    Text("None").tag(String?.none)
-                    Divider()
-                    ForEach(AppState.systemSounds, id: \.self) { Text($0).tag(Optional($0)) }
+                    .labelsHidden()
+                    .fixedSize()
                 }
                 LabeledContent("Volume") {
                     HStack {

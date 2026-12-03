@@ -489,9 +489,10 @@ private struct DarkSidebar: ViewModifier {
 
     func body(content: Content) -> some View {
         if colorScheme == .dark {
+            // Runs up under the toolbar too, so the sidebar is one surface with no band at the top.
             content
                 .scrollContentBackground(.hidden)
-                .background(Surface.sidebar)
+                .background(Surface.sidebar.ignoresSafeArea())
         } else {
             content
         }

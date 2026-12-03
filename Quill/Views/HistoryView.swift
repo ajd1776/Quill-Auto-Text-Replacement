@@ -34,7 +34,6 @@ struct HistoryView: View {
             } else {
                 VStack(spacing: 0) {
                     summaryBar(entries)
-                    Divider()
                     if entries.isEmpty {
                         ContentUnavailableView.search(text: filter.query)
                             .frame(maxHeight: .infinity)
@@ -42,18 +41,33 @@ struct HistoryView: View {
                         List(selection: $selection) {
                             ForEach(days(entries), id: \.day) { day in
                                 Section {
-                                    ForEach(day.entries) { entry in
-                                        HistoryRow(entry: entry)
-                                            .tag(entry.id)
-                                            .contextMenu { menu(for: entry) }
-                                    }
-                                } header: {
+                                    // The day's title as a plain label row, not a sticky header on a grey band.
                                     HStack {
                                         Text(sectionTitle(day.day))
+                                            .font(.headline)
                                         Spacer()
                                         Text("\(day.entries.count)")
                                             .monospacedDigit()
                                             .foregroundStyle(.secondary)
+                                    }
+                                    .padding(.horizontal, 14)
+                                    .padding(.top, 10)
+                                    .selectionDisabled()
+                                    .listRowSeparator(.hidden)
+                                    .listRowBackground(Color.clear)
+                                    // Each day's expansions sit in one glass-style card, like the sidebar groups.
+                                    ForEach(day.entries) { entry in
+                                        let isFirst = entry.id == day.entries.first?.id
+                                        let isLast = entry.id == day.entries.last?.id
+                                        HistoryRow(entry: entry)
+                                            .padding(.horizontal, 8)
+                                            .padding(.top, isFirst ? CardSlice.gap + 2 : 0)
+                                            .padding(.bottom, isLast ? CardSlice.gap + 2 : 0)
+                                            .tag(entry.id)
+                                            .contextMenu { menu(for: entry) }
+                                            .listRowSeparator(.hidden)
+                                            .listRowBackground(CardSlice(position: isFirst && isLast ? .only
+                                                                         : isFirst ? .top : isLast ? .bottom : .middle))
                                     }
                                 }
                             }
