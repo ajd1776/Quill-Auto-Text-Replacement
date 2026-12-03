@@ -48,6 +48,7 @@ struct LibraryView: View {
                     .modifier(WindowCentred())
             }
             .background(Surface.page)
+            .background(SplitDividerHider())
             .toolbarBackground(Surface.page, for: .windowToolbar)
         }
         .searchable(text: $searchText, placement: .sidebar, prompt: "Search")
@@ -201,6 +202,7 @@ struct LibraryView: View {
             }
         }
         .listStyle(.sidebar)
+        .scrollIndicators(.never)
         .modifier(DarkSidebar())
         // Double-clicking a snippet opens Icon and Colour. The menu stays empty so each row keeps its own.
         .contextMenu(forSelectionType: SidebarItem.self) { _ in
@@ -495,6 +497,35 @@ private struct DarkSidebar: ViewModifier {
                 .background(Surface.sidebar.ignoresSafeArea())
         } else {
             content
+        }
+    }
+}
+
+/// Hides the split view's thin divider line, so the sidebar and page meet as one surface.
+/// The divider still works for resizing the sidebar; only its line is hidden.
+private struct SplitDividerHider: NSViewRepresentable {
+    func makeNSView(context: Context) -> NSView { Probe() }
+    func updateNSView(_ view: NSView, context: Context) { (view as? Probe)?.hideDividers() }
+
+    private final class Probe: NSView {
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            DispatchQueue.main.async { self.hideDividers() }
+        }
+
+        // The split view can rebuild its divider on resize, so it's hidden again each layout.
+        override func layout() {
+            super.layout()
+            hideDividers()
+        }
+
+        func hideDividers() {
+            var view = superview
+            while let current = view, !(current is NSSplitView) { view = current.superview }
+            guard let split = view as? NSSplitView else { return }
+            for subview in split.subviews where String(describing: type(of: subview)).contains("SplitDivider") {
+                subview.isHidden = true
+            }
         }
     }
 }
