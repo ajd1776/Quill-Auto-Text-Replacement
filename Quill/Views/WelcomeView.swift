@@ -345,7 +345,7 @@ private struct SpacingChoice: View {
             .padding(12)
             .glassCard(cornerRadius: 12)
             .overlay {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .strokeBorder(isSelected ? Color.accentColor : .clear, lineWidth: 2)
             }
             .contentShape(Rectangle())

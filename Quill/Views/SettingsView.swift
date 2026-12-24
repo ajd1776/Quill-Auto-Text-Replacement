@@ -442,10 +442,10 @@ private struct StyleTile: View {
             .frame(maxWidth: .infinity, minHeight: 56)
             .background(
                 isSelected ? AnyShapeStyle(Color.accentColor.opacity(0.14)) : AnyShapeStyle(.quaternary.opacity(0.6)),
-                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                in: RoundedRectangle(cornerRadius: Radius.nested(in: 16, padding: 14, border: 0.75), style: .continuous)
             )
             .overlay {
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                RoundedRectangle(cornerRadius: Radius.nested(in: 16, padding: 14, border: 0.75), style: .continuous)
                     .strokeBorder(isSelected ? Color.accentColor : .clear, lineWidth: 2)
             }
             .contentShape(Rectangle())

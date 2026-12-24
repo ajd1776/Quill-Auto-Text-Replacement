@@ -144,6 +144,9 @@ struct SuggestionBubbleView: View {
     static let rowHeight: CGFloat = 30
     static let footerHeight: CGFloat = 24
     private static let padding: CGFloat = 5
+    private static let radius: CGFloat = 12
+    /// The highlighted row follows the bubble's corner.
+    fileprivate static let rowRadius = Radius.nested(in: radius, padding: padding)
 
     static func size(for count: Int) -> CGSize {
         CGSize(width: width, height: CGFloat(count) * rowHeight + padding * 2 + footerHeight)
@@ -166,7 +169,7 @@ struct SuggestionBubbleView: View {
         }
         .padding(Self.padding)
         .frame(width: Self.width, height: Self.size(for: model.items.count).height, alignment: .top)
-        .glassSurface(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .glassSurface(RoundedRectangle(cornerRadius: Self.radius, style: .continuous))
         .accessibilityHidden(true)
     }
 
@@ -207,6 +210,6 @@ private struct SuggestionRow: View {
         .foregroundStyle(isHighlighted ? Color.white : Color.primary)
         .padding(.horizontal, 8)
         .frame(maxHeight: .infinity)
-        .background(isHighlighted ? Color.accentColor : .clear, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+        .background(isHighlighted ? Color.accentColor : .clear, in: RoundedRectangle(cornerRadius: SuggestionBubbleView.rowRadius, style: .continuous))
     }
 }

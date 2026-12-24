@@ -244,6 +244,8 @@ final class AppState {
     }
 
     @ObservationIgnored var openLibraryAction: (() -> Void)?
+    /// Opens the Settings window (⌘,); set by the menu bar label, which exists from launch.
+    @ObservationIgnored var openSettingsAction: (() -> Void)?
     // MARK: Firing Range
 
     /// One expansion fired in the Firing Range.
@@ -282,8 +284,12 @@ final class AppState {
     func showSettings(_ pane: SettingsPane? = nil) {
         if let pane { UserDefaults.standard.set(pane.rawValue, forKey: "settingsPane") }
         NSApp.activate()
-        openLibraryAction?()
-        page = .settings
+        if let openSettingsAction {
+            openSettingsAction()
+        } else {
+            openLibraryAction?()
+            page = .settings
+        }
     }
 
     /// Opens the page a quill:// link names, such as quill://settings/effects.

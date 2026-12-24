@@ -178,6 +178,10 @@ struct SearchPanelView: View {
 
     @FocusState private var isFieldFocused: Bool
     private let rowHeight: CGFloat = 48
+    private static let radius: CGFloat = 22
+    private static let listPadding: CGFloat = 8
+    /// The selected row follows the panel's corner.
+    fileprivate static let rowRadius = Radius.nested(in: radius, padding: listPadding)
 
     var body: some View {
         let results = model.results
@@ -211,7 +215,7 @@ struct SearchPanelView: View {
                                     .onHover { if $0 { model.selection = index } }
                             }
                         }
-                        .padding(8)
+                        .padding(Self.listPadding)
                     }
                     .frame(height: min(CGFloat(results.count), 7) * (rowHeight + 2) + 16)
                     .onChange(of: model.selection) { _, selection in
@@ -236,7 +240,7 @@ struct SearchPanelView: View {
         }
         .frame(width: width)
         .fixedSize(horizontal: false, vertical: true)
-        .glassSurface(RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .glassSurface(RoundedRectangle(cornerRadius: Self.radius, style: .continuous))
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onHeightChange($0) }
         .frame(maxHeight: .infinity, alignment: .top)
         .onAppear {
@@ -270,7 +274,7 @@ private struct SearchResultRow: View {
                 .padding(.vertical, 3)
                 .background(
                     isSelected ? AnyShapeStyle(.white.opacity(0.22)) : AnyShapeStyle(.quaternary),
-                    in: RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    in: RoundedRectangle(cornerRadius: Radius.nested(in: SearchPanelView.rowRadius, padding: 12), style: .continuous)
                 )
             Text(snippet.preview)
                 .font(.system(size: 14))
@@ -288,7 +292,7 @@ private struct SearchResultRow: View {
         .frame(maxHeight: .infinity)
         .background(
             isSelected ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.clear),
-            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+            in: RoundedRectangle(cornerRadius: SearchPanelView.rowRadius, style: .continuous)
         )
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isSelected ? .isSelected : [])

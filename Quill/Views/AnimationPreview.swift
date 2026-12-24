@@ -29,6 +29,11 @@ struct AnimationPreview: View {
 
     private static let space = "animationPreview"
 
+    /// The box sits in an effect tile (14pt corners, 10pt inside) or in a settings card (16pt, 14pt inside).
+    private var boxRadius: CGFloat {
+        compact ? Radius.nested(in: 14, padding: 10, border: 0.5) : Radius.nested(in: 16, padding: 14, border: 0.75)
+    }
+
     var body: some View {
         ZStack(alignment: .topLeading) {
             VStack(spacing: 0) {
@@ -47,9 +52,9 @@ struct AnimationPreview: View {
                 .font(.system(size: fontSize))
                 .padding(.horizontal, compact ? 9 : 14)
                 .frame(height: compact ? 28 : 40)
-                .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: compact ? 9 : 8, style: .continuous))
+                .background(Color(nsColor: .textBackgroundColor), in: RoundedRectangle(cornerRadius: boxRadius, style: .continuous))
                 .overlay {
-                    RoundedRectangle(cornerRadius: compact ? 9 : 8, style: .continuous).strokeBorder(.separator)
+                    RoundedRectangle(cornerRadius: boxRadius, style: .continuous).strokeBorder(.separator)
                 }
                 Spacer(minLength: 0).frame(height: compact ? 8 : 34)
             }

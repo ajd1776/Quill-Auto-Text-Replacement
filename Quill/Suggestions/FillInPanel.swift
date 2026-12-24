@@ -155,7 +155,7 @@ struct FillInView: View {
                 .lineLimit(4)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(10)
-                .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: Radius.nested(in: 20, padding: 20), style: .continuous))
                 .accessibilityLabel("Preview: \(model.preview)")
 
             HStack {

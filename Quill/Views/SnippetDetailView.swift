@@ -281,7 +281,7 @@ struct SnippetDetailView: View {
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .background(tint.opacity(0.09), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(tint.opacity(0.09), in: RoundedRectangle(cornerRadius: Radius.nested(in: Radius.card, padding: 12, border: 0.75), style: .continuous))
     }
 
     /// Shows where {cursor} will leave the cursor with a bar.

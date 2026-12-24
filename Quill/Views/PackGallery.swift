@@ -58,7 +58,7 @@ private struct PackCard: View {
                             .lineLimit(1)
                             .padding(.horizontal, 6)
                             .padding(.vertical, 2)
-                            .background(.quaternary.opacity(0.7), in: RoundedRectangle(cornerRadius: 5))
+                            .background(.quaternary.opacity(0.7), in: RoundedRectangle(cornerRadius: Radius.nested(in: 14, padding: 14, border: 0.75), style: .continuous))
                     }
                 }
             }

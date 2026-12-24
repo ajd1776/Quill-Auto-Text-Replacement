@@ -36,6 +36,10 @@ struct QuillApp: App {
         }
         .menuBarExtraStyle(.window)
 
+        Settings {
+            QuillSettingsWindow()
+                .environment(state)
+        }
     }
 }
 
@@ -49,12 +53,14 @@ enum WindowID {
 private struct MenuBarLabel: View {
     @Environment(AppState.self) private var state
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         Image(nsImage: state.menuBarIcon.image(isOn: state.status == .on))
             .accessibilityLabel(state.status == .on ? "Quill, on" : "Quill, off")
             .onAppear {
                 state.openLibraryAction = { openWindow(id: WindowID.library) }
+                state.openSettingsAction = { openSettings() }
                 #if DEBUG
                 runDemoIfRequested()
                 #endif

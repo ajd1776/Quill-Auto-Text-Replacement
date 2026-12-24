@@ -26,7 +26,7 @@ extension View {
 
     /// A section card: Liquid Glass in a rounded rectangle on macOS 26 and later, the solid card
     /// colour before. Used for every card and section, to match the glass tab bar and search field.
-    func glassCard(cornerRadius: CGFloat = 18) -> some View {
+    func glassCard(cornerRadius: CGFloat = Radius.card) -> some View {
         modifier(GlassCard(shape: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)))
     }
 
@@ -116,6 +116,18 @@ private struct WindowTracker: ViewModifier {
             .onDisappear {
                 state.windowDisappeared(id)
             }
+    }
+}
+
+/// Nested corners, the AJD Glass rule: a rounded shape inside a rounded container takes its radius
+/// from the container. Share the centre (minus the padding), count the border, and never go below
+/// half the outer radius. Capsules, circles and app-icon tiles are exempt.
+enum Radius {
+    /// Every content card, unless it says otherwise.
+    static let card: CGFloat = 18
+
+    static func nested(in outer: CGFloat, padding: CGFloat, border: CGFloat = 0) -> CGFloat {
+        max(outer - border - padding, outer / 2)
     }
 }
 
