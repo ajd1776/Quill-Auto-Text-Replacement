@@ -45,7 +45,7 @@ struct AnimationPreview: View {
                         .lineLimit(1)
                         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { textFrame = $0 }
                     Rectangle()
-                        .fill(.tint)
+                        .fill(Brand.ink)
                         .frame(width: 2, height: compact ? 14 : 18)
                     Spacer(minLength: 0)
                 }

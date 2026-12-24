@@ -73,7 +73,7 @@ struct UpdateBanner: View {
         HStack(spacing: 10) {
             Image(systemName: "arrow.down.circle.fill")
                 .font(.title2)
-                .foregroundStyle(.tint)
+                .foregroundStyle(Brand.ink)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
                 Text("Quill \(release.version) is available")
@@ -82,7 +82,7 @@ struct UpdateBanner: View {
                 Button("See What's New…") { state.updates.isShowingDetails = true }
                     .buttonStyle(.plain)
                     .font(.callout)
-                    .foregroundStyle(.tint)
+                    .foregroundStyle(Brand.ink)
             }
             Spacer(minLength: 0)
             Button {
@@ -97,7 +97,7 @@ struct UpdateBanner: View {
             .accessibilityLabel("Remind me later")
         }
         .padding(10)
-        .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(Brand.ink.opacity(0.12), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 }
 

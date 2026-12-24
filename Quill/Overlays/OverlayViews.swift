@@ -18,7 +18,7 @@ struct BadgeView: View {
                 .foregroundStyle(.primary)
             Image(systemName: "arrow.right")
                 .font(.system(size: 10, weight: .bold))
-                .foregroundStyle(.tint)
+                .foregroundStyle(Brand.ink)
             Text(preview)
                 .font(.system(size: 12, weight: .medium))
                 .lineLimit(1)
@@ -66,7 +66,7 @@ struct SparkleBurstView: View {
     /// Deterministic per index, so the burst doesn't change if SwiftUI rebuilds the view mid-animation.
     private var particles: [Particle] {
         let symbols = ["sparkle", "star.fill", "circle.fill", "sparkle"]
-        let colors: [Color] = [.accentColor, .pink, .orange, .yellow, .mint]
+        let colors: [Color] = [Brand.ink, .pink, .orange, .yellow, .mint]
         let count = 16
         return (0..<count).map { index in
             let jitter = sin(Double(index) * 12.9898) * 0.5 + 0.5
@@ -85,7 +85,7 @@ struct SparkleBurstView: View {
     var body: some View {
         ZStack {
             Circle()
-                .stroke(Color.accentColor.opacity(0.5), lineWidth: 2)
+                .stroke(Brand.ink.opacity(0.5), lineWidth: 2)
                 .frame(width: burst ? size * 0.55 : 4, height: burst ? size * 0.55 : 4)
                 .opacity(burst ? 0 : 0.9)
 
@@ -123,7 +123,7 @@ struct ToggleHUDView: View {
         HStack(spacing: 12) {
             Image(systemName: isOn ? "pencil.line" : "pencil.slash")
                 .font(.system(size: 22, weight: .semibold))
-                .foregroundStyle(isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                .foregroundStyle(isOn ? AnyShapeStyle(Brand.ink) : AnyShapeStyle(.secondary))
                 .frame(width: 28)
             VStack(alignment: .leading, spacing: 1) {
                 Text("Quill")

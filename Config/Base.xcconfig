@@ -5,3 +5,6 @@
 
 // Don't embed absolute source paths (they include the builder's home folder) in the binary.
 OTHER_SWIFT_FLAGS = $(inherited) -file-prefix-map $(SRCROOT)=. -file-prefix-map $(BUILD_DIR)=build
+
+// Release builds don't carry the debugger entitlement, so other apps can't attach to Quill.
+CODE_SIGN_INJECT_BASE_ENTITLEMENTS[config=Release] = NO

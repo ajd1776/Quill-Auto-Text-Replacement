@@ -210,6 +210,6 @@ private struct SuggestionRow: View {
         .foregroundStyle(isHighlighted ? Color.white : Color.primary)
         .padding(.horizontal, 8)
         .frame(maxHeight: .infinity)
-        .background(isHighlighted ? Color.accentColor : .clear, in: RoundedRectangle(cornerRadius: SuggestionBubbleView.rowRadius, style: .continuous))
+        .background(isHighlighted ? Brand.blue : .clear, in: RoundedRectangle(cornerRadius: SuggestionBubbleView.rowRadius, style: .continuous))
     }
 }

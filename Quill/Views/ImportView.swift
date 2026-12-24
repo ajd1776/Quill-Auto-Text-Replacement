@@ -45,7 +45,7 @@ struct ImportView: View {
                             }
                         }
                     }
-                    .toggleStyle(.checkbox)
+                    .toggleStyle(.checkbox).tint(Brand.blue)
                     .disabled(candidate.isAlreadyInQuill)
                 }
             }
@@ -75,6 +75,7 @@ struct ImportView: View {
                     state.finishImport(session.candidates.filter { chosen.contains($0.id) })
                 }
                 .keyboardShortcut(.defaultAction)
+                .tint(Brand.blue)
                 .disabled(chosen.isEmpty)
             }
             .padding(20)

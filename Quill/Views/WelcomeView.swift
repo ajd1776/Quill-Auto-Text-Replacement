@@ -66,9 +66,9 @@ struct WelcomeView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             VStack(alignment: .leading, spacing: 14) {
-                feature("keyboard", .blue, "Works in every app", "Mail, Safari, Notes, Messages, Slack and the rest.")
-                feature("text.bubble", .purple, "Suggests as you type", "A bubble above your text shows matching quills.")
-                feature("lock.fill", .green, "Private by design", "Quills stay on this Mac. Password fields are always skipped.")
+                feature("keyboard", Brand.blue, "Works in every app", "Mail, Safari, Notes, Messages, Slack and the rest.")
+                feature("text.bubble", Brand.blue, "Suggests as you type", "A bubble above your text shows matching quills.")
+                feature("lock.fill", Brand.graphite, "Private by design", "Quills stay on this Mac. Password fields are always skipped.")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -76,7 +76,7 @@ struct WelcomeView: View {
 
     private var access: some View {
         VStack(spacing: 18) {
-            StepIcon(symbol: "hand.raised.fill", color: .blue)
+            StepIcon(symbol: "hand.raised.fill", color: Brand.blue)
             VStack(spacing: 8) {
                 Text("Allow Accessibility Access")
                     .font(.title.weight(.bold))
@@ -117,7 +117,7 @@ struct WelcomeView: View {
             .frame(minHeight: 90)
 
             Toggle("Open Quill when you log in", isOn: $launchesAtLogin)
-                .toggleStyle(.switch)
+                .toggleStyle(.switch).tint(Brand.blue)
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .glassCard(cornerRadius: 12)
@@ -126,7 +126,7 @@ struct WelcomeView: View {
 
     private var snippets: some View {
         VStack(spacing: 16) {
-            StepIcon(symbol: "square.stack.3d.up.fill", color: .orange)
+            StepIcon(symbol: "square.stack.3d.up.fill", color: Brand.blue)
             VStack(spacing: 6) {
                 Text("Bring In Your Quills")
                     .font(.title.weight(.bold))
@@ -137,7 +137,7 @@ struct WelcomeView: View {
 
             VStack(spacing: 0) {
                 HStack(spacing: 12) {
-                    SnippetIcon(symbol: "keyboard", color: .gray, size: 34)
+                    SnippetIcon(symbol: "keyboard", color: Brand.graphite, size: 34)
                     VStack(alignment: .leading, spacing: 1) {
                         Text("macOS Text Replacements").font(.headline)
                         Text(replacementsDetail).font(.callout).foregroundStyle(.secondary)
@@ -168,7 +168,7 @@ struct WelcomeView: View {
     /// Asks whether the space typed to expand a shortcut should stay. Removing it is the default.
     private var spacing: some View {
         VStack(spacing: 18) {
-            StepIcon(symbol: "space", color: .blue)
+            StepIcon(symbol: "space", color: Brand.blue)
             VStack(spacing: 6) {
                 Text("The Space After a Quill")
                     .font(.title.weight(.bold))
@@ -196,7 +196,7 @@ struct WelcomeView: View {
 
     private var ready: some View {
         VStack(spacing: 18) {
-            StepIcon(symbol: "checkmark", color: .green)
+            StepIcon(symbol: "checkmark", color: Brand.blue)
             VStack(spacing: 6) {
                 Text("You're Ready")
                     .font(.title.weight(.bold))
@@ -205,9 +205,9 @@ struct WelcomeView: View {
                     .multilineTextAlignment(.center)
             }
             VStack(alignment: .leading, spacing: 14) {
-                feature("menubar.rectangle", .purple, "Menu bar", "Search, switch quills on and off, or pause Quill from the icon in the menu bar.")
-                feature("command", .blue, "Command palette", "Press ⌘K in Quill's window to run any action or jump to a quill.")
-                feature("curlybraces", .orange, "Tokens", "Add {date}, {clipboard}, {cursor} or a fill-in field with Insert Token.")
+                feature("menubar.rectangle", Brand.blue, "Menu bar", "Search, switch quills on and off, or pause Quill from the icon in the menu bar.")
+                feature("command", Brand.blue, "Command palette", "Press ⌘K in Quill's window to run any action or jump to a quill.")
+                feature("curlybraces", Brand.graphite, "Tokens", "Add {date}, {clipboard}, {cursor} or a fill-in field with Insert Token.")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -225,7 +225,7 @@ struct WelcomeView: View {
             HStack(spacing: 7) {
                 ForEach(steps.indices, id: \.self) { index in
                     Circle()
-                        .fill(index == step ? Color.accentColor : Color.secondary.opacity(0.35))
+                        .fill(index == step ? Brand.ink : Color.secondary.opacity(0.35))
                         .frame(width: 7, height: 7)
                 }
             }
@@ -320,7 +320,7 @@ private struct SpacingChoice: View {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 18))
-                    .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
+                    .foregroundStyle(isSelected ? Brand.ink : Color.secondary)
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 8) {
                         Text(title).font(.headline)
@@ -329,8 +329,8 @@ private struct SpacingChoice: View {
                                 .font(.caption.weight(.semibold))
                                 .padding(.horizontal, 7)
                                 .padding(.vertical, 2)
-                                .background(Color.accentColor.opacity(0.15), in: Capsule())
-                                .foregroundStyle(Color.accentColor)
+                                .background(Brand.ink.opacity(0.15), in: Capsule())
+                                .foregroundStyle(Brand.ink)
                         }
                     }
                     Text(example)
@@ -346,7 +346,7 @@ private struct SpacingChoice: View {
             .glassCard(cornerRadius: 12)
             .overlay {
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .strokeBorder(isSelected ? Color.accentColor : .clear, lineWidth: 2)
+                    .strokeBorder(isSelected ? Brand.ink : .clear, lineWidth: 2)
             }
             .contentShape(Rectangle())
         }

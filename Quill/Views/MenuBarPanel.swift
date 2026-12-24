@@ -183,7 +183,7 @@ struct MenuBarPanel: View {
                 .help("Pause")
 
                 Toggle("Quill On", isOn: Binding(get: { state.isOn }, set: { state.setOn($0) }))
-                    .toggleStyle(.switch)
+                    .toggleStyle(.switch).tint(Brand.blue)
                     .labelsHidden()
                     .help(state.isOn ? "Turn Quill Off" : "Turn Quill On")
             }
@@ -235,7 +235,7 @@ struct MenuBarPanel: View {
 
     private var statusColor: Color {
         switch state.status {
-        case .on: .accentColor
+        case .on: Brand.blue
         case .off: .gray
         case .pausedUntil, .pausedInApp: .orange
         case .needsAccess: .gray
@@ -297,7 +297,7 @@ struct MenuBarPanel: View {
     private var chips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 6) {
-                Chip(title: "All", symbol: "square.grid.2x2.fill", color: .accentColor, isSelected: filter == .all) { filter = .all }
+                Chip(title: "All", symbol: "square.grid.2x2.fill", color: Brand.ink, isSelected: filter == .all) { filter = .all }
                 Chip(title: "On", symbol: "circle.fill", color: .green, isSelected: filter == .on) { filter = .on }
                 Chip(title: "Off", symbol: "circle.fill", color: .red, isSelected: filter == .off) { filter = .off }
                 ForEach(store.groups) { group in
@@ -327,7 +327,7 @@ struct MenuBarPanel: View {
                         .font(.system(size: 12, weight: .bold))
                         .foregroundStyle(.white)
                         .frame(width: 24, height: 24)
-                        .background(Color.accentColor, in: Circle())
+                        .background(Brand.blue, in: Circle())
                     Text("New")
                         .font(.system(size: 10, weight: .medium))
                         .foregroundStyle(.secondary)
@@ -439,10 +439,10 @@ private struct Chip: View {
                 }
                 Text(title)
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(Color(.sRGB, white: 1, opacity: 1))
+                    .foregroundStyle(Color(nsColor: .labelColor))
                     .lineLimit(1)
             }
-            // The icon keeps the group's colour; the text is white so every colour stays readable.
+            // The icon keeps the group's colour; the text is black or white so every colour stays readable.
             .foregroundStyle(color)
             .padding(.horizontal, 10)
             .frame(height: 26)
@@ -475,7 +475,7 @@ private struct PanelTab: View {
                     .font(.system(size: 10, weight: .medium))
                     .lineLimit(1)
             }
-            .foregroundStyle(isHovering ? Color.accentColor : Color.secondary)
+            .foregroundStyle(isHovering ? Brand.ink : Color.secondary)
             .frame(width: 48, height: 44)
             .contentShape(Rectangle())
         }

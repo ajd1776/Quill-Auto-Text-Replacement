@@ -56,10 +56,10 @@ private struct SettingsTabBar: View {
                 } label: {
                     Text(tab.title)
                         .font(.system(size: 13, weight: isSelected ? .semibold : .medium))
-                        .foregroundStyle(isSelected ? Color.accentColor : Color.primary)
+                        .foregroundStyle(isSelected ? Brand.ink : Color.primary)
                         .padding(.horizontal, 14)
                         .frame(height: 28)
-                        .background(isSelected ? Color.accentColor.opacity(0.16) : .clear, in: Capsule())
+                        .background(isSelected ? Brand.ink.opacity(0.16) : .clear, in: Capsule())
                         .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
@@ -438,15 +438,15 @@ private struct StyleTile: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
-            .foregroundStyle(isSelected ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+            .foregroundStyle(isSelected ? AnyShapeStyle(Brand.ink) : AnyShapeStyle(.primary))
             .frame(maxWidth: .infinity, minHeight: 56)
             .background(
-                isSelected ? AnyShapeStyle(Color.accentColor.opacity(0.14)) : AnyShapeStyle(.quaternary.opacity(0.6)),
+                isSelected ? AnyShapeStyle(Brand.ink.opacity(0.14)) : AnyShapeStyle(.quaternary.opacity(0.6)),
                 in: RoundedRectangle(cornerRadius: Radius.nested(in: 16, padding: 14, border: 0.75), style: .continuous)
             )
             .overlay {
                 RoundedRectangle(cornerRadius: Radius.nested(in: 16, padding: 14, border: 0.75), style: .continuous)
-                    .strokeBorder(isSelected ? Color.accentColor : .clear, lineWidth: 2)
+                    .strokeBorder(isSelected ? Brand.ink : .clear, lineWidth: 2)
             }
             .contentShape(Rectangle())
             .opacity(isDimmed ? 0.45 : 1)

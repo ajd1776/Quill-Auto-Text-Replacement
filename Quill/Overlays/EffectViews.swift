@@ -105,7 +105,7 @@ private struct GlowEffect: View {
             let fadeIn = progress(time, from: 0, over: 0.15)
             let fadeOut = progress(time, from: 0.65, over: 0.5)
             RoundedRectangle(cornerRadius: 6, style: .continuous)
-                .fill(Color.accentColor.opacity(0.28))
+                .fill(Brand.ink.opacity(0.28))
                 .frame(width: line.width + 10, height: line.height + 6)
                 .opacity(fadeIn * (1 - fadeOut))
                 .position(x: line.midX, y: line.midY)
@@ -143,10 +143,10 @@ private struct InkUnderlineEffect: View {
             ZStack {
                 InkStroke()
                     .trim(from: 0, to: drawn)
-                    .stroke(Color.accentColor, style: StrokeStyle(lineWidth: 3.2, lineCap: .round, lineJoin: .round))
+                    .stroke(Brand.ink, style: StrokeStyle(lineWidth: 3.2, lineCap: .round, lineJoin: .round))
                 InkStroke()
                     .trim(from: 0, to: drawn * 0.97)
-                    .stroke(Color.accentColor.opacity(0.45), style: StrokeStyle(lineWidth: 1.2, lineCap: .round))
+                    .stroke(Brand.ink.opacity(0.45), style: StrokeStyle(lineWidth: 1.2, lineCap: .round))
                     .offset(y: 2.5)
             }
             .frame(width: line.width + 4, height: 10)
@@ -208,7 +208,7 @@ private struct GhostTextEffect: View {
 
 private struct ConfettiEffect: View {
     let origin: CGPoint
-    private let colors: [Color] = [.accentColor, .pink, .orange, .yellow, .mint, .purple]
+    private let colors: [Color] = [Brand.ink, .pink, .orange, .yellow, .mint, .purple]
     private let count = 28
 
     var body: some View {
@@ -244,7 +244,7 @@ private struct RippleEffect: View {
                 ForEach(0..<3, id: \.self) { ring in
                     let value = easeOut(progress(time, from: Double(ring) * 0.15, over: 0.8))
                     Circle()
-                        .stroke(Color.accentColor, lineWidth: 2.5 * (1 - value) + 0.5)
+                        .stroke(Brand.ink, lineWidth: 2.5 * (1 - value) + 0.5)
                         .frame(width: 8 + value * 120, height: 8 + value * 120)
                         .opacity(value > 0 ? 1 - value : 0)
                 }
@@ -258,7 +258,7 @@ private struct RippleEffect: View {
 
 private struct ParticleCloudEffect: View {
     let line: CGRect
-    private let colors: [Color] = [.accentColor, .cyan, .indigo, .teal]
+    private let colors: [Color] = [Brand.ink, .cyan, .indigo, .teal]
     private let count = 36
 
     var body: some View {

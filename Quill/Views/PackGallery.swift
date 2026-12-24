@@ -22,6 +22,7 @@ struct PackGallery: View {
                 Spacer()
                 Button("Done") { dismiss() }
                     .keyboardShortcut(.defaultAction)
+                    .tint(Brand.blue)
             }
         }
         .padding(24)

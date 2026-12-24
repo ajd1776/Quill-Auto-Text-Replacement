@@ -105,8 +105,8 @@ struct TokenTextEditor: NSViewRepresentable {
             for match in TokenRenderer.tokenPattern.matches(in: text, range: whole) {
                 storage.addAttributes([
                     .font: NSFont.monospacedSystemFont(ofSize: parent.fontSize - 1, weight: .medium),
-                    .foregroundColor: NSColor.controlAccentColor,
-                    .backgroundColor: NSColor.controlAccentColor.withAlphaComponent(0.16),
+                    .foregroundColor: Brand.nsInk,
+                    .backgroundColor: Brand.nsInk.withAlphaComponent(0.16),
                 ], range: match.range)
             }
             storage.endEditing()

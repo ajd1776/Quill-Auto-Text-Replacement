@@ -15,7 +15,7 @@ struct HotkeyRecorder: View {
             } label: {
                 Text(buttonTitle)
                     .font(hotkey != nil && !isRecording ? .body.monospaced() : .body)
-                    .foregroundStyle(isRecording ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+                    .foregroundStyle(isRecording ? AnyShapeStyle(Brand.ink) : AnyShapeStyle(.primary))
                     .frame(minWidth: 130)
             }
             .accessibilityLabel(label)

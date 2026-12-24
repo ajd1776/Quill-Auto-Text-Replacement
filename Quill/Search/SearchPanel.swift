@@ -291,7 +291,7 @@ private struct SearchResultRow: View {
         .padding(.horizontal, 12)
         .frame(maxHeight: .infinity)
         .background(
-            isSelected ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.clear),
+            isSelected ? AnyShapeStyle(Brand.blue) : AnyShapeStyle(.clear),
             in: RoundedRectangle(cornerRadius: SearchPanelView.rowRadius, style: .continuous)
         )
         .accessibilityElement(children: .combine)

@@ -74,27 +74,27 @@ struct OverviewView: View {
     private var keysTile: some View {
         StatTile(title: "Keys Saved", value: store.totalKeysSaved.formatted(),
                  detail: "About \(QuillStats.durationText(QuillStats.timeSaved(keys: store.totalKeysSaved))) of typing",
-                 symbol: "keyboard", color: .purple)
+                 symbol: "keyboard", color: Brand.blue)
             .frame(minWidth: 180, maxWidth: .infinity)
     }
 
     private var usesTile: some View {
         let periodUses = QuillStats.days(period, from: store.dailyUses).reduce(0) { $0 + $1.uses }
         return StatTile(title: "Expansions", value: periodUses.formatted(),
-                 detail: "in \(period) days · \(store.totalUses.formatted()) in all", symbol: "text.insert", color: .blue)
+                 detail: "in \(period) days · \(store.totalUses.formatted()) in all", symbol: "text.insert", color: Brand.blue)
             .frame(minWidth: 180, maxWidth: .infinity)
     }
 
     private var streakTile: some View {
         StatTile(title: "Streak", value: streakText,
-                 detail: "Best day: \(QuillStats.bestDay(store.dailyUses).formatted()) expansions", symbol: "flame", color: .orange)
+                 detail: "Best day: \(QuillStats.bestDay(store.dailyUses).formatted()) expansions", symbol: "flame", color: Brand.graphite)
             .frame(minWidth: 180, maxWidth: .infinity)
     }
 
     private var quillsOnTile: some View {
         StatTile(title: "Quills On", value: store.activeSnippets.count.formatted(),
                  detail: "of \(store.snippets.count) · \(store.groups.count) \(store.groups.count == 1 ? "group" : "groups")",
-                 symbol: "checkmark.circle", color: .green)
+                 symbol: "checkmark.circle", color: Brand.graphite)
             .frame(minWidth: 180, maxWidth: .infinity)
     }
 
@@ -114,6 +114,7 @@ struct OverviewView: View {
                 Text("30 Days").tag(30)
             }
             .pickerStyle(.segmented)
+            .tint(Brand.blue)
             .labelsHidden()
             .fixedSize()
             .accessibilityIdentifier("stats-period")
@@ -141,12 +142,12 @@ struct OverviewView: View {
         Chart {
             ForEach(days) { day in
                 BarMark(x: .value("Day", day.date, unit: .day), y: .value("Expansions", day.uses), width: .ratio(0.62))
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(Brand.ink)
                     .opacity(hoveredDay == nil || Calendar.current.isDate(day.date, inSameDayAs: hoveredDay!) ? 1 : 0.4)
                     .clipShape(UnevenRoundedRectangle(topLeadingRadius: 3, topTrailingRadius: 3))
             }
             RuleMark(y: .value("Average", average))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color(nsColor: .secondaryLabelColor))
                 .lineStyle(StrokeStyle(lineWidth: 1, dash: [4, 3]))
                 .annotation(position: .top, alignment: .leading) {
                     Text("Average \(average.formatted(.number.precision(.fractionLength(1))))")
@@ -177,7 +178,7 @@ struct OverviewView: View {
         }
         .chartYAxis {
             AxisMarks(position: .leading) { _ in
-                AxisGridLine().foregroundStyle(.quaternary)
+                AxisGridLine().foregroundStyle(Color.primary.opacity(0.1))
                 AxisValueLabel()
             }
         }
@@ -195,7 +196,7 @@ struct OverviewView: View {
             VStack(alignment: .leading, spacing: 8) {
                 Chart(Array(hours.enumerated()), id: \.offset) { hour, uses in
                     BarMark(x: .value("Hour", hour), y: .value("Expansions", uses), width: .fixed(10))
-                        .foregroundStyle(hour == peak ? Color.orange : Color.orange.opacity(0.45))
+                        .foregroundStyle(hour == peak ? Brand.ink : Brand.ink.opacity(0.45))
                 }
                 .chartXScale(domain: -0.5...23.5)
                 .chartXAxis {
@@ -230,7 +231,7 @@ struct OverviewView: View {
             let most = max(apps.first?.uses ?? 1, 1)
             VStack(spacing: 10) {
                 ForEach(apps) { app in
-                    BarRow(title: app.name, value: app.uses, fraction: Double(app.uses) / Double(most), color: .blue) {
+                    BarRow(title: app.name, value: app.uses, fraction: Double(app.uses) / Double(most), color: Brand.ink) {
                         AppIconView(bundleID: app.bundleID, size: 18)
                     }
                 }

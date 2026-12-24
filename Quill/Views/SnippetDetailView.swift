@@ -311,7 +311,7 @@ struct SnippetDetailView: View {
             GroupPillPicker(groupID: $snippet.groupID)
             .pillCaption("Group")
 
-            OptionPill(title: snippet.mode.title, symbol: "keyboard.fill", color: .blue, help: "When the shortcut expands as you type") {
+            OptionPill(title: snippet.mode.title, symbol: "keyboard.fill", color: Brand.ink, help: "When the shortcut expands as you type") {
                 Picker("Expands", selection: $snippet.mode) {
                     ForEach(ExpansionMode.allCases) { Text($0.title).tag($0) }
                 }
@@ -415,7 +415,7 @@ struct SnippetDetailView: View {
             Button("Choose App…", action: chooseApp)
         } label: {
             PillLabel(title: appsTitle, symbol: snippet.appBundleIDs.isEmpty ? "macwindow.on.rectangle" : "app.badge.checkmark",
-                      color: .yellow)
+                      color: Brand.neutral)
         }
         .menuStyle(.button)
         .buttonStyle(.plain)
@@ -456,7 +456,7 @@ struct SnippetDetailView: View {
     }
 }
 
-/// Feishin's white capsule button: dark text and an SF Symbol on white, or a quiet grey one.
+/// Feishin's white capsule button: black on white in dark mode, white on black in light, or a quiet grey one.
 private struct WhitePill: View {
     let title: String
     let symbol: String
@@ -465,10 +465,10 @@ private struct WhitePill: View {
     var body: some View {
         Label(title, systemImage: symbol)
             .font(.system(size: 13, weight: .semibold))
-            .foregroundStyle(isQuiet ? Color.primary : Color.black)
+            .foregroundStyle(isQuiet ? Color(nsColor: .labelColor) : Brand.onStrong)
             .padding(.horizontal, 16)
             .frame(height: 32)
-            .background(isQuiet ? AnyShapeStyle(Color.primary.opacity(0.1)) : AnyShapeStyle(Color.white), in: Capsule())
+            .background(isQuiet ? AnyShapeStyle(Color.primary.opacity(0.1)) : AnyShapeStyle(Brand.strong), in: Capsule())
             .contentShape(Capsule())
     }
 }
@@ -478,7 +478,7 @@ private struct StatusBadgeStyle: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
         HStack(spacing: 5) {
             configuration.icon.font(.system(size: 6))
-            configuration.title.font(.caption.weight(.semibold))
+            configuration.title.font(.caption.weight(.semibold)).foregroundStyle(Color(nsColor: .labelColor))
         }
         .padding(.horizontal, 8)
         .frame(height: 20)
@@ -515,13 +515,13 @@ struct PillLabel: View {
             PillSymbol(symbol: symbol)
             Text(title)
                 .font(.system(size: 12, weight: .semibold))
-                // White text so every colour stays readable; the symbol carries the colour.
-                .foregroundStyle(Color(.sRGB, white: 1, opacity: 1))
+                // Black or white text so every colour stays readable; the symbol carries the colour.
+                .foregroundStyle(Color(nsColor: .labelColor))
                 .lineLimit(1)
             if showsChevron {
                 Image(systemName: "chevron.down")
                     .font(.system(size: 9, weight: .bold))
-                    .foregroundStyle(Color(.sRGB, white: 1, opacity: 0.7))
+                    .foregroundStyle(Color(nsColor: .secondaryLabelColor))
             }
         }
         .foregroundStyle(color)
@@ -550,7 +550,7 @@ private struct EffectPillPicker: View {
         Button {
             isOpen.toggle()
         } label: {
-            PillLabel(title: animation?.title ?? defaultTitle, symbol: animation?.symbol ?? "sparkles", color: .orange)
+            PillLabel(title: animation?.title ?? defaultTitle, symbol: animation?.symbol ?? "sparkles", color: Brand.ink)
         }
         .buttonStyle(.plain)
         .focusEffectDisabled()
@@ -637,7 +637,7 @@ private struct EffectTile: View {
                 HStack(spacing: 5) {
                     Image(systemName: symbol)
                         .font(.system(size: 11, weight: .semibold))
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(Brand.ink)
                         .frame(width: 14, height: 14)
                     Text(title)
                         .font(.system(size: 12, weight: .semibold))
@@ -646,7 +646,7 @@ private struct EffectTile: View {
                     if isCurrent {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.system(size: 12))
-                            .foregroundStyle(Color.accentColor)
+                            .foregroundStyle(Brand.ink)
                     }
                 }
             }
@@ -655,7 +655,7 @@ private struct EffectTile: View {
                         in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 14, style: .continuous)
-                    .strokeBorder(isCurrent ? Color.accentColor : Color.primary.opacity(0.08), lineWidth: isCurrent ? 2 : 0.5)
+                    .strokeBorder(isCurrent ? Brand.ink : Color.primary.opacity(0.08), lineWidth: isCurrent ? 2 : 0.5)
             }
             .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         }

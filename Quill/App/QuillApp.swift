@@ -11,6 +11,7 @@ struct QuillApp: App {
         Window("Quill", id: WindowID.library) {
             LibraryView()
                 .environment(state)
+                .tint(Brand.ink)
         }
         .defaultSize(width: 1180, height: 760)
         .windowResizability(.contentMinSize)
@@ -22,6 +23,7 @@ struct QuillApp: App {
         Window("Welcome to Quill", id: WindowID.welcome) {
             WelcomeView()
                 .environment(state)
+                .tint(Brand.ink)
         }
         .windowResizability(.contentSize)
         .windowStyle(.hiddenTitleBar)
@@ -30,6 +32,7 @@ struct QuillApp: App {
         MenuBarExtra(isInserted: $showsMenuBarExtra) {
             MenuBarPanel()
                 .environment(state)
+                .tint(Brand.ink)
         } label: {
             MenuBarLabel()
                 .environment(state)
@@ -87,6 +90,9 @@ private struct MenuBarLabel: View {
             switch demo {
             case "library":
                 state.selection = []
+                openWindow(id: WindowID.library)
+            case "settings":
+                state.page = .settings
                 openWindow(id: WindowID.library)
             case "overview", "stats":
                 state.page = .stats

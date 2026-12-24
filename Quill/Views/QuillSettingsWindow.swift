@@ -29,7 +29,7 @@ struct QuillSettingsWindow: View {
                 .tabItem { Label("About", systemImage: "info.circle") }
                 .tag(SettingsPane.about)
         }
-        .tint(.blue)
+        .tint(Brand.ink)
         .environment(state)
     }
 }

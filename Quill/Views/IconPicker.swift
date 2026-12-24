@@ -44,6 +44,7 @@ struct IconPicker: View {
                     ForEach(Tab.allCases) { Text($0.rawValue).tag($0) }
                 }
                 .pickerStyle(.segmented)
+                .tint(Brand.blue)
                 .labelsHidden()
                 .frame(width: 180)
                 Spacer()

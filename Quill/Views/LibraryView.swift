@@ -203,7 +203,7 @@ struct LibraryView: View {
         }
         .listStyle(.sidebar)
         .scrollIndicators(.never)
-        .modifier(DarkSidebar())
+        .modifier(SidebarSurface())
         // Double-clicking a snippet opens Icon and Colour. The menu stays empty so each row keeps its own.
         .contextMenu(forSelectionType: SidebarItem.self) { _ in
         } primaryAction: { items in
@@ -292,6 +292,7 @@ struct LibraryView: View {
 
     @ViewBuilder
     private func rows(for snippets: [Snippet]) -> some View {
+        let selection = Binding(get: { state.selection }, set: { state.selection = $0 })
         ForEach(snippets) { snippet in
             let isLast = snippet.id == snippets.last?.id
             SnippetRow(
@@ -315,7 +316,7 @@ struct LibraryView: View {
                 SnippetActionsMenu(ids: contextIDs(for: snippet), onDelete: delete)
             }
             .padding(.bottom, isLast ? CardSlice.gap : 0)
-            .listRowBackground(CardSlice(position: isLast ? .bottom : .middle))
+            .listRowBackground(SelectableCardSlice(position: isLast ? .bottom : .middle, id: .snippet(snippet.id), selection: selection))
         }
     }
 
@@ -450,7 +451,7 @@ private struct MainTabBar: View {
             state.page = tab.page
         } label: {
             TabLabel(symbol: tab.symbol, title: tab.page.title)
-                .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
+                .foregroundStyle(isSelected ? Brand.ink : Color.secondary)
         }
         .buttonStyle(.plain)
         .focusEffectDisabled()
@@ -469,7 +470,7 @@ private struct MainTabBar: View {
                     .font(.system(size: 14, weight: .bold))
                     .foregroundStyle(.white)
                     .frame(width: 28, height: 28)
-                    .background(Color.accentColor, in: Circle())
+                    .background(Brand.blue, in: Circle())
                 Text("New")
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(.secondary)
@@ -485,19 +486,13 @@ private struct MainTabBar: View {
     }
 }
 
-/// In dark mode the sidebar gets Quill's darker, solid surface; light mode keeps the system sidebar.
-private struct DarkSidebar: ViewModifier {
-    @Environment(\.colorScheme) private var colorScheme
-
+/// The sidebar's solid surface, the same as the page beside it in light and dark mode.
+/// Runs up under the toolbar too, so the sidebar is one surface with no band at the top.
+private struct SidebarSurface: ViewModifier {
     func body(content: Content) -> some View {
-        if colorScheme == .dark {
-            // Runs up under the toolbar too, so the sidebar is one surface with no band at the top.
-            content
-                .scrollContentBackground(.hidden)
-                .background(Surface.sidebar.ignoresSafeArea())
-        } else {
-            content
-        }
+        content
+            .scrollContentBackground(.hidden)
+            .background(Surface.sidebar.ignoresSafeArea())
     }
 }
 
@@ -576,6 +571,8 @@ struct TabLabel: View {
 struct CardSlice: View {
     enum Position { case top, middle, bottom, only }
     let position: Position
+    /// The card covers the system's own selection, so a selected row draws Quill's blue here.
+    var isSelected = false
 
     /// Space between cards, split between one card's bottom and the next card's top.
     static let gap: CGFloat = 3
@@ -595,9 +592,39 @@ struct CardSlice: View {
             .padding(.top, top ? 0 : -2)
             .padding(.bottom, bottom ? 0 : -2)
             .clipped()
+            .overlay {
+                if isSelected {
+                    RoundedRectangle(cornerRadius: Radius.nested(in: Self.radius, padding: 4), style: .continuous)
+                        .fill(Brand.blue)
+                        .padding(.horizontal, 4)
+                        .padding(.top, top ? 4 : 1)
+                        .padding(.bottom, bottom ? 4 : 1)
+                }
+            }
             .padding(.horizontal, 8)
             .padding(.top, top ? Self.gap : 0)
             .padding(.bottom, bottom ? Self.gap : 0)
+    }
+}
+
+/// A selectable row's slice. It reads the selection itself: a list doesn't reliably redraw a
+/// row's background when only the selection has changed.
+struct SelectableCardSlice<ID: Hashable>: View {
+    let position: CardSlice.Position
+    let id: ID
+    @Binding var selection: Set<ID>
+
+    var body: some View {
+        CardSlice(position: position, isSelected: selection.contains(id))
+    }
+}
+
+extension View {
+    /// White text and symbols on a selected row's blue, whether or not the list has the keyboard focus.
+    /// Set explicitly: the list's own emphasis can arrive late and leave dark text on the blue.
+    func onSelectedRow(_ isSelected: Bool) -> some View {
+        foregroundStyle(isSelected ? Color.white : Color(nsColor: .labelColor))
+            .environment(\.backgroundProminence, isSelected ? .increased : .standard)
     }
 }
 
@@ -705,7 +732,7 @@ private struct GroupHeader: View {
             .accessibilityLabel("Options for \(group.name)")
 
             Toggle("Turn \(group.name) on or off", isOn: state.store.groupEnabledBinding(for: group.id))
-                .toggleStyle(.switch)
+                .toggleStyle(.switch).tint(Brand.blue)
                 .controlSize(.mini)
                 .labelsHidden()
                 .help(group.isEnabled ? "Turn Group Off" : "Turn Group On")
@@ -769,6 +796,9 @@ private struct SnippetRow: View {
 
     private var isActive: Bool { snippet.isEnabled && (group?.isEnabled ?? true) }
 
+    private var isSelected: Bool { state.selection.contains(.snippet(snippet.id)) }
+    private var quiet: Color { isSelected ? .white.opacity(0.85) : Color(nsColor: .secondaryLabelColor) }
+
     var body: some View {
         HStack(spacing: 10) {
             Button {
@@ -789,14 +819,14 @@ private struct SnippetRow: View {
                     if snippet.mode == .immediate {
                         Image(systemName: "bolt.fill")
                             .imageScale(.small)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(quiet)
                             .help("Expands immediately")
                             .accessibilityLabel("Expands immediately")
                     }
                     if TokenRenderer.containsTokens(snippet.expansion) {
                         Image(systemName: "curlybraces")
                             .imageScale(.small)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(quiet)
                             .help("Contains tokens")
                             .accessibilityLabel("Contains tokens")
                     }
@@ -809,7 +839,7 @@ private struct SnippetRow: View {
                 }
                 Text(snippet.preview)
                     .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(quiet)
                     .lineLimit(1)
             }
             .opacity(isActive ? 1 : 0.45)
@@ -820,6 +850,7 @@ private struct SnippetRow: View {
                 .help(snippet.isEnabled ? "Turn Off" : "Turn On")
         }
         .padding(.vertical, 4)
+        .onSelectedRow(isSelected)
     }
 }
 
@@ -833,7 +864,7 @@ struct RowSwitch: View {
 
     var body: some View {
         Toggle(title, isOn: $isOn)
-            .toggleStyle(.switch)
+            .toggleStyle(.switch).tint(Brand.blue)
             .controlSize(.mini)
             .labelsHidden()
             .padding(3)
@@ -863,7 +894,7 @@ struct SnippetIcon: View {
     private var fill: Color {
         var plain = environment
         plain.backgroundProminence = .standard
-        return Color((color ?? .accentColor).resolve(in: plain))
+        return Color((color ?? Brand.blue).resolve(in: plain))
     }
 
     var body: some View {
@@ -1020,7 +1051,7 @@ private struct SnippetRowDrop: ViewModifier {
             .overlay(alignment: .top) {
                 if isTargeted {
                     Capsule()
-                        .fill(Color.accentColor)
+                        .fill(Brand.ink)
                         .frame(height: 3)
                         .offset(y: -3)
                         .transition(.opacity)
@@ -1056,7 +1087,7 @@ private struct DropHeader<Content: View>: View {
         content
             .padding(.vertical, 2)
             .padding(.horizontal, 4)
-            .background(isTargeted ? Color.accentColor.opacity(0.2) : .clear, in: RoundedRectangle(cornerRadius: 6))
+            .background(isTargeted ? Brand.ink.opacity(0.2) : .clear, in: RoundedRectangle(cornerRadius: 6))
             .dropDestination(for: String.self) { items, _ in
                 // A group dropped on another group's header moves just above it.
                 if let dragged = items.lazy.compactMap(SnippetDrag.groupID(from:)).first {

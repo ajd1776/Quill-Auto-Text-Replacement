@@ -59,15 +59,16 @@ struct HistoryView: View {
                                     ForEach(day.entries) { entry in
                                         let isFirst = entry.id == day.entries.first?.id
                                         let isLast = entry.id == day.entries.last?.id
-                                        HistoryRow(entry: entry)
+                                        HistoryRow(entry: entry, selection: $selection)
                                             .padding(.horizontal, 8)
                                             .padding(.top, isFirst ? CardSlice.gap + 2 : 0)
                                             .padding(.bottom, isLast ? CardSlice.gap + 2 : 0)
                                             .tag(entry.id)
                                             .contextMenu { menu(for: entry) }
                                             .listRowSeparator(.hidden)
-                                            .listRowBackground(CardSlice(position: isFirst && isLast ? .only
-                                                                         : isFirst ? .top : isLast ? .bottom : .middle))
+                                            .listRowBackground(SelectableCardSlice(
+                                                position: isFirst && isLast ? .only : isFirst ? .top : isLast ? .bottom : .middle,
+                                                id: entry.id, selection: $selection))
                                     }
                                 }
                             }
@@ -79,6 +80,15 @@ struct HistoryView: View {
                 }
             }
         }
+        #if DEBUG
+        .onAppear {
+            // Screenshots of a selected row: -QuillDemoHistorySelection.
+            guard CommandLine.arguments.contains("-QuillDemoHistorySelection") else { return }
+            for (index, entry) in state.history.entries.prefix(3).enumerated() {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5 * Double(index + 1)) { selection = [entry.id] }
+            }
+        }
+        #endif
         .navigationTitle("History")
         .searchable(text: $filter.query, placement: .toolbar, prompt: "Search History")
         .toolbar {
@@ -209,15 +219,19 @@ private struct FilterChip: View {
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 3)
-        .background(Color.accentColor.opacity(0.14), in: Capsule())
+        .background(Brand.ink.opacity(0.14), in: Capsule())
     }
 }
 
 private struct HistoryRow: View {
     let entry: HistoryEntry
+    @Binding var selection: Set<HistoryEntry.ID>
     @Environment(AppState.self) private var state
     @State private var isHovering = false
     @State private var copied = false
+
+    private var isSelected: Bool { selection.contains(entry.id) }
+    private var quiet: Color { isSelected ? .white.opacity(0.85) : Color(nsColor: .secondaryLabelColor) }
 
     var body: some View {
         let snippet = state.store.snippet(entry.snippetID)
@@ -235,17 +249,17 @@ private struct HistoryRow: View {
                             Text(appName)
                         }
                         .font(.caption)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(quiet)
                     }
                     if snippet == nil {
                         Text("Deleted")
                             .font(.caption)
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(quiet)
                     }
                 }
                 Text(entry.text.replacingOccurrences(of: "\n", with: " "))
                     .font(.callout)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(quiet)
                     .lineLimit(1)
             }
             Spacer(minLength: 8)
@@ -261,10 +275,11 @@ private struct HistoryRow: View {
             Text(entry.date.formatted(date: .omitted, time: .shortened))
                 .font(.callout)
                 .monospacedDigit()
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(quiet)
                 .frame(minWidth: 52, alignment: .trailing)
         }
         .padding(.vertical, 3)
+        .onSelectedRow(isSelected)
         .contentShape(Rectangle())
         .onHover { hovering in
             isHovering = hovering

@@ -21,29 +21,29 @@ struct CommandPalette: View {
 
     private var commands: [Item] {
         var list: [Item] = [
-            Item(id: "new", title: "New Quill", subtitle: "⌘N", symbol: "square.and.pencil", color: .blue) { state.newSnippet() },
-            Item(id: "group", title: "New Group", subtitle: "⇧⌘N", symbol: "folder.badge.plus", color: .teal) { state.newGroup() },
-            Item(id: "overview", title: "Show Stats", subtitle: "⌘2", symbol: "chart.bar.xaxis", color: .purple) { state.page = .stats },
+            Item(id: "new", title: "New Quill", subtitle: "⌘N", symbol: "square.and.pencil", color: Brand.blue) { state.newSnippet() },
+            Item(id: "group", title: "New Group", subtitle: "⇧⌘N", symbol: "folder.badge.plus", color: Brand.graphite) { state.newGroup() },
+            Item(id: "overview", title: "Show Stats", subtitle: "⌘2", symbol: "chart.bar.xaxis", color: Brand.blue) { state.page = .stats },
             Item(id: "power", title: state.isOn ? "Turn Quill Off" : "Turn Quill On", subtitle: "⇧⌘P",
                  symbol: state.isOn ? "pause.circle" : "play.circle", color: state.isOn ? .orange : .green) { state.setOn(!state.isOn) },
-            Item(id: "search", title: "Search and Insert Quill", subtitle: "Floating panel", symbol: "magnifyingglass", color: .indigo) {
+            Item(id: "search", title: "Search and Insert Quill", subtitle: "Floating panel", symbol: "magnifyingglass", color: Brand.blue) {
                 NSApp.hide(nil)
                 SearchPanelController.shared.show()
             },
-            Item(id: "packs", title: "Add Starter Pack…", subtitle: "Emoji, typos, dates", symbol: "shippingbox", color: .orange) { state.isShowingPacks = true },
-            Item(id: "history", title: "Show History", subtitle: "⌘3", symbol: "clock.arrow.circlepath", color: .teal) { state.page = .history },
-            Item(id: "importMac", title: "Import Text Replacements from macOS", subtitle: "File menu", symbol: "square.and.arrow.down", color: .gray) { state.beginSystemImport() },
-            Item(id: "import", title: "Import Quills…", subtitle: "⇧⌘I", symbol: "tray.and.arrow.down", color: .gray) { state.isShowingFileImporter = true },
-            Item(id: "export", title: "Export Quills…", subtitle: "⇧⌘E", symbol: "tray.and.arrow.up", color: .gray) { state.exportLibrary() },
-            Item(id: "updates", title: "Check for Updates…", subtitle: "Quill \(UpdateChecker.currentVersion)", symbol: "arrow.down.circle", color: .blue) {
+            Item(id: "packs", title: "Add Starter Pack…", subtitle: "Emoji, typos, dates", symbol: "shippingbox", color: Brand.graphite) { state.isShowingPacks = true },
+            Item(id: "history", title: "Show History", subtitle: "⌘3", symbol: "clock.arrow.circlepath", color: Brand.graphite) { state.page = .history },
+            Item(id: "importMac", title: "Import Text Replacements from macOS", subtitle: "File menu", symbol: "square.and.arrow.down", color: Brand.graphite) { state.beginSystemImport() },
+            Item(id: "import", title: "Import Quills…", subtitle: "⇧⌘I", symbol: "tray.and.arrow.down", color: Brand.graphite) { state.isShowingFileImporter = true },
+            Item(id: "export", title: "Export Quills…", subtitle: "⇧⌘E", symbol: "tray.and.arrow.up", color: Brand.graphite) { state.exportLibrary() },
+            Item(id: "updates", title: "Check for Updates…", subtitle: "Quill \(UpdateChecker.currentVersion)", symbol: "arrow.down.circle", color: Brand.blue) {
                 Task { await state.updates.check(manual: true) }
             },
-            Item(id: "range", title: "Open Firing Range", subtitle: "⌘R", symbol: "scope", color: .orange) { state.showFiringRange() },
-            Item(id: "settings", title: "Settings…", subtitle: "⌘,", symbol: "gearshape", color: .gray) { state.page = .settings },
+            Item(id: "range", title: "Open Firing Range", subtitle: "⌘R", symbol: "scope", color: Brand.graphite) { state.showFiringRange() },
+            Item(id: "settings", title: "Settings…", subtitle: "⌘,", symbol: "gearshape", color: Brand.graphite) { state.page = .settings },
         ]
         for order in SnippetSortOrder.allCases where order != state.sortOrder {
             list.append(Item(id: "sort-\(order.rawValue)", title: "Sort by \(order.title)", subtitle: "View",
-                             symbol: "arrow.up.arrow.down", color: .gray) { state.sortOrder = order })
+                             symbol: "arrow.up.arrow.down", color: Brand.graphite) { state.sortOrder = order })
         }
         return list
     }
@@ -81,7 +81,7 @@ struct CommandPalette: View {
             HStack(spacing: 12) {
                 Image(systemName: "command")
                     .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(.tint)
+                    .foregroundStyle(Brand.ink)
                 TextField("Type a command or a quill", text: $query)
                     .textFieldStyle(.plain)
                     .font(.title3)
@@ -175,7 +175,7 @@ private struct PaletteRow: View {
         .foregroundStyle(isHighlighted ? AnyShapeStyle(.white) : AnyShapeStyle(.primary))
         .padding(.horizontal, 10)
         .frame(height: 40)
-        .background(isHighlighted ? Color.accentColor : .clear, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .background(isHighlighted ? Brand.blue : .clear, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isHighlighted ? .isSelected : [])
     }

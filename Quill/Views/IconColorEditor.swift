@@ -50,7 +50,7 @@ struct IconColorEditor: View {
 
     /// The colour the icon shows with the current choices.
     private var tint: Color {
-        QuillColor.resolve(colorValue) ?? (target.isSnippet ? group?.tint : nil) ?? .accentColor
+        QuillColor.resolve(colorValue) ?? (target.isSnippet ? group?.tint : nil) ?? Brand.blue
     }
 
     private var shownSymbol: String {
@@ -81,6 +81,7 @@ struct IconColorEditor: View {
                     .keyboardShortcut(.cancelAction)
                 Button(target.isNew ? "Create" : "Save", action: save)
                     .keyboardShortcut(.defaultAction)
+                    .tint(Brand.blue)
                     .disabled(validation.blocksSaving)
             }
             .padding(16)
@@ -193,6 +194,7 @@ struct IconColorEditor: View {
                     get: { colorValue == nil },
                     set: { useGroup in colorValue = useGroup ? nil : (group?.colorValue ?? GroupColor.blue.rawValue) }
                 ))
+                .tint(Brand.blue)
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 12), count: 6), spacing: 14) {
                 ForEach(GroupColor.allCases) { preset in

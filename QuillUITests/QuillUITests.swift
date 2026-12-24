@@ -15,7 +15,9 @@ final class QuillUITests: XCTestCase {
 
     private func launch(_ demo: String = "library", _ extra: [String] = []) {
         app.launchArguments = ["-QuillDemoData", "-QuillDemo", demo, "-hasCompletedWelcome", "YES",
-                               "-ungroupedExpanded", "YES"] + extra
+                               "-ungroupedExpanded", "YES",
+                               // Don't reopen windows an earlier test left open.
+                               "-ApplePersistenceIgnoreState", "YES"] + extra
         app.launch()
         XCTAssertTrue(app.windows.firstMatch.waitForExistence(timeout: 10), "The window should open")
     }
@@ -188,7 +190,11 @@ final class QuillUITests: XCTestCase {
         // Drag whichever is lower onto the one above it; it should land above.
         let (lower, upper, lowerName, upperName) = eml.frame.minY > addr.frame.minY
             ? (eml, addr, "eml", "addr") : (addr, eml, "addr", "eml")
-        lower.press(forDuration: 0.6, thenDragTo: upper)
+        // Slowly, with a hold at the end, so the drop lands even when the Mac is busy.
+        let centre = CGVector(dx: 0.5, dy: 0.5)
+        lower.coordinate(withNormalizedOffset: centre)
+            .click(forDuration: 0.6, thenDragTo: upper.coordinate(withNormalizedOffset: centre),
+                   withVelocity: .slow, thenHoldForDuration: 0.6)
         let moved = NSPredicate { _, _ in self.row(lowerName).frame.minY < self.row(upperName).frame.minY }
         expectation(for: moved, evaluatedWith: nil)
         waitForExpectations(timeout: 5)
@@ -233,11 +239,26 @@ final class QuillUITests: XCTestCase {
 
     func testSettingsPage() {
         launch()
+        let tab = app.buttons["tab-settings"].firstMatch
+        XCTAssertTrue(tab.waitForExistence(timeout: 5))
+        tab.click()
+        let effects = app.buttons["settings-tab-effects"].firstMatch
+        XCTAssertTrue(effects.waitForExistence(timeout: 5), "The Settings tab opens a page in the main window")
+        effects.click()
+        XCTAssertTrue(app.buttons["Pop Badge"].firstMatch.waitForExistence(timeout: 5), "Its tabs switch the pane")
+    }
+
+    func testSettingsWindow() {
+        launch("general")
+        let toolbar = app.toolbars
+        XCTAssertTrue(toolbar.buttons["General"].firstMatch.waitForExistence(timeout: 5), "Settings opens in its own window")
+        toolbar.buttons["Backup"].firstMatch.click()
+        XCTAssertTrue(app.switches["Keep daily backups"].firstMatch.waitForExistence(timeout: 5)
+                      || app.checkBoxes["Keep daily backups"].firstMatch.exists, "Its tabs switch the pane")
+        app.typeKey("w", modifierFlags: .command)
+        XCTAssertTrue(toolbar.buttons["General"].firstMatch.waitForNonExistence(timeout: 5), "⌘W closes it")
         app.typeKey(",", modifierFlags: .command)
-        let general = app.buttons["settings-tab-general"].firstMatch
-        XCTAssertTrue(general.waitForExistence(timeout: 5), "Settings opens as a page in the main window")
-        app.buttons["settings-tab-effects"].firstMatch.click()
-        XCTAssertTrue(text("Effect").waitForExistence(timeout: 5) || app.popUpButtons.firstMatch.exists)
+        XCTAssertTrue(toolbar.buttons["General"].firstMatch.waitForExistence(timeout: 5), "⌘, opens it again")
     }
 
     func testFiringRange() {

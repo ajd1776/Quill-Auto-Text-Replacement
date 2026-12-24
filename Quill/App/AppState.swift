@@ -280,7 +280,7 @@ final class AppState {
         return window.title == AppPage.firingRange.title
     }
 
-    /// Settings live in the main window, as a page in the sidebar.
+    /// Opens the Settings window, or the Settings page in the main window when it isn't available.
     func showSettings(_ pane: SettingsPane? = nil) {
         if let pane { UserDefaults.standard.set(pane.rawValue, forKey: "settingsPane") }
         NSApp.activate()

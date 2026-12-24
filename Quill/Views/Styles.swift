@@ -6,9 +6,9 @@ extension View {
     @ViewBuilder
     func primaryActionStyle() -> some View {
         if #available(macOS 26.0, *) {
-            buttonStyle(.glassProminent)
+            buttonStyle(.glassProminent).tint(Brand.blue)
         } else {
-            buttonStyle(.borderedProminent)
+            buttonStyle(.borderedProminent).tint(Brand.blue)
         }
     }
 
@@ -131,39 +131,51 @@ enum Radius {
     }
 }
 
-/// Quill's surfaces. Light mode keeps the system colours; dark mode goes a step darker
-/// than macOS's defaults, close to black, with the layers still apart.
-enum Surface {
-    /// Page backgrounds: Stats, History, Settings, the Firing Range, the empty editor.
-    static let page = dynamic(light: .windowBackgroundColor, dark: 0x08080A)
-    /// Where text is typed: the editor and the practice area.
-    static let editor = dynamic(light: .textBackgroundColor, dark: 0x060607)
-    /// The quills sidebar (dark mode only; light keeps the system sidebar).
-    static let sidebar = dynamic(light: .windowBackgroundColor, dark: 0x08080A)
-    /// Cards and tiles on a page.
-    static let card = dynamic(light: NSColor.labelColor.withAlphaComponent(0.05), dark: 0x1C1C20)
-    /// The fill and edge highlight of every card and section, in both appearances.
-    static let cardFill = Color(nsColor: NSColor(name: nil) { appearance in
-        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            ? NSColor(white: 1, alpha: 0.06) : NSColor(white: 0, alpha: 0.04)
-    })
-    static let cardEdge = Color(nsColor: NSColor(name: nil) { appearance in
-        appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-            ? NSColor(white: 1, alpha: 0.14) : NSColor(white: 0, alpha: 0.1)
-    })
+/// The Thrave palette: white, light gray, black and #0000FF blue.
+/// Quill uses these instead of the Mac's accent colour, so the blue is the same on every Mac.
+enum Brand {
+    /// The blue behind white text or symbols: main buttons, selected rows, icon tiles.
+    static let blue = Color(nsColor: rgb(0x0000FF))
+    /// Blue text, icons and outlines. #0000FF is too dark to read on black (2.4:1), so dark mode
+    /// uses the brand's lighter tint.
+    static let ink = Color(nsColor: nsInk)
+    static let nsInk = dynamic(light: rgb(0x0000FF), dark: rgb(0x8E96FF))
+    /// Neutral icon tiles behind a white symbol.
+    static let graphite = Color(nsColor: dynamic(light: rgb(0x1C1C1E), dark: rgb(0x48484A)))
+    /// Neutral symbols on a pill.
+    static let neutral = Color(nsColor: dynamic(light: rgb(0x5C5C63), dark: rgb(0xA4A4AB)))
+    /// The strongest neutral button, black in light mode and white in dark, and the text on it.
+    static let strong = Color(nsColor: dynamic(light: .black, dark: .white))
+    static let onStrong = Color(nsColor: dynamic(light: .white, dark: .black))
 
-    /// The floating tab bars.
-    static let bar = dynamic(light: .windowBackgroundColor, dark: 0x1A1A1E)
+    static func rgb(_ hex: Int) -> NSColor {
+        NSColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
+                blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+    }
 
-    private static func dynamic(light: NSColor, dark hex: Int) -> Color {
-        let darkColor = NSColor(srgbRed: CGFloat((hex >> 16) & 0xFF) / 255, green: CGFloat((hex >> 8) & 0xFF) / 255,
-                                blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
-        return Color(nsColor: NSColor(name: nil) { appearance in
-            appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? darkColor : light
-        })
+    static func dynamic(light: NSColor, dark: NSColor) -> NSColor {
+        NSColor(name: nil) { $0.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark : light }
     }
 }
 
+/// Quill's surfaces: white cards on light gray in light mode, near-black cards on black in dark.
+enum Surface {
+    /// Page backgrounds: Stats, History, Settings, the Firing Range, the empty editor.
+    static let page = color(light: Brand.rgb(0xF2F2F7), dark: .black)
+    /// Where text is typed: the editor and the practice area.
+    static let editor = color(light: .white, dark: .black)
+    /// The quills sidebar.
+    static let sidebar = page
+    /// The fill and edge of every card and section.
+    static let cardFill = color(light: .white, dark: Brand.rgb(0x1C1C1E))
+    static let cardEdge = color(light: NSColor(white: 0, alpha: 0.1), dark: NSColor(white: 1, alpha: 0.14))
+    /// The floating tab bars.
+    static let bar = color(light: .white, dark: Brand.rgb(0x1C1C1E))
+
+    private static func color(light: NSColor, dark: NSColor) -> Color {
+        Color(nsColor: Brand.dynamic(light: light, dark: dark))
+    }
+}
 
 // MARK: - Glass settings sections
 
@@ -217,7 +229,7 @@ struct SpreadSwitchStyle: ToggleStyle {
             configuration.label
             Spacer(minLength: 12)
             Toggle("", isOn: configuration.$isOn)
-                .toggleStyle(.switch)
+                .toggleStyle(.switch).tint(Brand.blue)
                 .labelsHidden()
         }
     }

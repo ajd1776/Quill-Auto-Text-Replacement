@@ -233,7 +233,15 @@ final class AppStateTests: XCTestCase {
         XCTAssertEqual(state.page, .stats)
         state.page = .settings
         XCTAssertEqual(state.page, .settings, "Settings is a page in the main window")
+        // ⌘, and quill://settings open the separate Settings window instead, and leave the page alone.
+        let openSettings = state.openSettingsAction
+        defer { state.openSettingsAction = openSettings }
+        var timesOpened = 0
+        state.openSettingsAction = { timesOpened += 1 }
+        state.page = .stats
         state.showSettings(.backup)
+        XCTAssertEqual(timesOpened, 1, "Opening a pane opens the Settings window")
+        XCTAssertEqual(state.page, .stats)
         XCTAssertEqual(UserDefaults.standard.string(forKey: "settingsPane"), "backup", "Opening a pane remembers it")
         if let snippet = state.store.snippets.first {
             state.page = .history
@@ -242,7 +250,7 @@ final class AppStateTests: XCTestCase {
             XCTAssertEqual(state.selectedSnippetIDs, [snippet.id])
         }
         state.open(link: URL(string: "quill://settings/effects")!)
-        XCTAssertEqual(state.page, .settings)
+        XCTAssertEqual(timesOpened, 2, "A settings link opens the Settings window")
         XCTAssertEqual(UserDefaults.standard.string(forKey: "settingsPane"), "effects")
         state.open(link: URL(string: "quill://firing-range")!)
         XCTAssertEqual(state.page, .firingRange, "The Firing Range is a page too")
