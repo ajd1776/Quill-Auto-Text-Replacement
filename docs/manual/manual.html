@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Quill User Manual</title>
+<style>
+/* Quill's dark-mode colours, from Quill/Views/Styles.swift (Brand and Surface). */
+:root {
+  --page: #000; --card: #1C1C1E; --edge: rgba(255,255,255,.14);
+  --blue: #0000FF; --ink: #8E96FF; --text: #fff; --soft: #C7C7CC; --neutral: #A4A4AB;
+}
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: var(--page); }
+body { font: 11pt/1.5 -apple-system, "SF Pro Text", sans-serif; color: var(--soft); background: var(--page); }
+.page { position: relative; width: 210mm; height: 297mm; padding: 20mm 20mm 22mm; overflow: hidden; background: var(--page); break-after: page; }
+.page:last-child { break-after: auto; }
+.page > footer { position: absolute; left: 20mm; right: 20mm; bottom: 11mm; display: flex; justify-content: space-between; font-size: 9pt; color: var(--neutral); }
+h1, h2, h3, b, strong, th { color: var(--text); }
+h2 { font-size: 26pt; line-height: 1.15; letter-spacing: -.02em; font-weight: 700; margin-bottom: 4mm; }
+h3 { font-size: 13.5pt; line-height: 1.3; font-weight: 650; margin: 7mm 0 2mm; }
+p { margin-bottom: 3mm; }
+.lead { font-size: 12.5pt; margin-bottom: 6mm; }
+a { color: var(--ink); text-decoration: none; }
+code, kbd { font-family: ui-monospace, "SF Mono", monospace; font-size: .92em; }
+code { color: var(--ink); white-space: nowrap; }
+kbd { color: var(--text); background: #48484A; border-radius: 4px; padding: .5px 6px; font-family: inherit; white-space: nowrap; }
+ol, ul { padding-left: 6mm; margin-bottom: 3mm; }
+li { margin-bottom: 1.8mm; padding-left: 1mm; }
+li::marker { color: var(--ink); font-weight: 650; }
+.card { background: var(--card); border: .75px solid var(--edge); border-radius: 4mm; padding: 4.5mm 5.5mm; margin: 4mm 0; }
+.card > :last-child { margin-bottom: 0; }
+.card > h3:first-child { margin-top: 0; }
+table { width: 100%; border-collapse: collapse; }
+.card.table { padding: 1.5mm 5.5mm; }
+th { text-align: left; font-size: 9.5pt; font-weight: 600; color: var(--neutral); }
+th, td { padding: 2mm 4mm 2mm 0; vertical-align: top; border-bottom: .75px solid var(--edge); }
+th:last-child, td:last-child { padding-right: 0; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { color: var(--text); font-weight: 550; }
+img { display: block; }
+figure { margin: 5mm 0; }
+figure img { width: 100%; border-radius: 3.2mm; outline: .75px solid var(--edge); }
+figcaption { font-size: 9.5pt; color: var(--neutral); margin-top: 2mm; }
+.split { display: grid; grid-template-columns: 1fr 66mm; gap: 9mm; align-items: start; }
+.split figure { margin-top: 0; }
+.cover { display: flex; flex-direction: column; justify-content: center; padding: 0 24mm; }
+.cover img { width: 46mm; margin: 0 0 12mm -4mm; }
+.cover h1 { font-size: 68pt; line-height: 1; letter-spacing: -.035em; }
+.cover .sub { font-size: 22pt; color: var(--ink); font-weight: 600; margin: 3mm 0 10mm; }
+.cover p { font-size: 14pt; max-width: 125mm; }
+.cover .demo { display: flex; align-items: center; gap: 5mm; margin-top: 10mm; font-size: 15pt; color: var(--text); }
+.cover .demo span { padding: 3mm 6mm; border-radius: 99px; background: var(--card); border: .75px solid var(--edge); }
+.cover .demo span:last-child { background: var(--blue); border-color: var(--blue); }
+.toc a { display: flex; justify-content: space-between; color: var(--text); font-size: 13pt; padding: 3mm 0; border-bottom: .75px solid var(--edge); }
+.toc a:last-child { border: 0; }
+.toc span { color: var(--ink); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<section class="page cover">
+  <img src="../../Quill/Assets.xcassets/AppIcon.appiconset/icon_512x512.png" alt="Quill app icon: a white feather quill on blue">
+  <h1>Quill</h1>
+  <div class="sub">User Manual</div>
+  <p>Type a short shortcut anywhere on your Mac and get the full text.</p>
+  <div class="demo"><span>eml</span> becomes <span>name@example.com</span></div>
+  <footer><span>Version 1.5.0</span><span>macOS 15 or later</span></footer>
+</section>
+
+<section class="page">
+  <h2>Contents</h2>
+  <div class="card table toc">
+    <a href="#install">Install Quill<span>3</span></a>
+    <a href="#first">Make your first quill<span>4</span></a>
+    <a href="#expand">Expand text as you type<span>5</span></a>
+    <a href="#tokens">Tokens and fill-in fields<span>6</span></a>
+    <a href="#options">Options for each quill<span>7</span></a>
+    <a href="#organise">Organise and import<span>8</span></a>
+    <a href="#menubar">Menu bar and search<span>9</span></a>
+    <a href="#effects">Effects and sound<span>10</span></a>
+    <a href="#practice">Practice, Stats and History<span>11</span></a>
+    <a href="#settings">Settings<span>12</span></a>
+    <a href="#keys">Keyboard shortcuts and links<span>13</span></a>
+    <a href="#help">Privacy, backups and fixes<span>14</span></a>
+  </div>
+  <h3>Words used in this manual</h3>
+  <div class="card table"><table>
+    <tr><td>Quill</td><td>A shortcut and the text it becomes. Also the name of the app.</td></tr>
+    <tr><td>Shortcut</td><td>The few characters you type, such as <code>eml</code>. It can't contain spaces.</td></tr>
+    <tr><td>Expand</td><td>Replace the shortcut with its full text.</td></tr>
+    <tr><td>Token</td><td>A placeholder in the text, such as <code>{date}</code>, that Quill fills in as it types.</td></tr>
+  </table></div>
+</section>
+
+<section class="page" id="install">
+  <h2>Install Quill</h2>
+  <p class="lead">You need macOS 15 or later. Quill runs on Apple silicon and Intel Macs.</p>
+      <ol>
+        <li>Download the <b>.dmg</b> from the <a href="https://github.com/ajd1776/Quill-Auto-Text-Replacement/releases/latest">latest release</a> and open it.</li>
+        <li>Drag Quill into <b>Applications</b> and open it. macOS blocks the first launch, because Quill isn't notarised by Apple.</li>
+        <li>Open <b>System Settings › Privacy &amp; Security</b> and click <b>Open Anyway</b>.</li>
+        <li>In Quill's welcome tour, click <b>Allow Access…</b>, then turn on Quill under <b>Privacy &amp; Security › Accessibility</b>.</li>
+      </ol>
+      <p>The tour can then import your macOS Text Replacements, add starter packs, and set whether Quill keeps the space you type after a shortcut.</p>
+  <div class="card">
+    <h3>Why Quill needs Accessibility access</h3>
+    <p>Quill uses it to notice your shortcuts, type the replacement and find the cursor. What you type never leaves your Mac, and macOS never shows password fields to Quill.</p>
+  </div>
+  <div class="card">
+    <h3>After an update</h3>
+    <p>macOS treats each new version as a new app. Click <b>Open Anyway</b> again if asked, then turn Quill back on under Accessibility. If it already looks on but nothing expands, remove it with the minus button and add it again from Applications.</p>
+  </div>
+</section>
+
+<section class="page" id="first">
+  <h2>Make your first quill</h2>
+  <ol>
+    <li>Click <b>New</b> in the tab bar, or press <kbd>⌘ N</kbd>.</li>
+    <li>Type a shortcut, such as <code>eml</code>.</li>
+    <li>Type the text it should become, such as your email address.</li>
+    <li>Click <b>Create Quill</b>, or press <kbd>⌘ Return</kbd>. Nothing is saved until you do.</li>
+    <li>In any app, type <code>eml</code> and a space.</li>
+  </ol>
+  <figure>
+    <img src="../screenshots/snippets.png" alt="Quill's window with the sidebar of quills on the left and the editor for thx on the right">
+    <figcaption>Your quills stay in the sidebar. The tab bar along the bottom switches the right-hand side.</figcaption>
+  </figure>
+  <h3>Pick good shortcuts</h3>
+  <ul>
+    <li>Use letters that aren't a real word, or start with a symbol, such as <code>;date</code>.</li>
+    <li>Give related quills the same start, such as <code>sig</code> and <code>sigw</code>. Typing <code>si</code> then suggests both.</li>
+    <li>Shortcuts that start with a letter or number only work at the start of a word, so <code>eml</code> never fires in the middle of one.</li>
+  </ul>
+</section>
+
+<section class="page" id="expand">
+  <h2>Expand text as you type</h2>
+  <p class="lead">Type a shortcut, then a space, Return, Tab or punctuation. Quill replaces it with the full text.</p>
+  <h3>The suggestion bubble</h3>
+  <p>Matching quills appear above your text as you type. Partial matches show after two characters.</p>
+  <figure style="width:112mm"><img src="bubble.png" alt="The suggestion bubble offering sig and sigw"></figure>
+  <div class="card table"><table>
+    <tr><th>Key</th><th>What it does</th></tr>
+    <tr><td>Space or punctuation</td><td>Accepts an exact match</td></tr>
+    <tr><td><kbd>Tab</kbd></td><td>Accepts the highlighted suggestion</td></tr>
+    <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Choose another suggestion</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Dismisses the bubble and leaves what you typed</td></tr>
+  </table></div>
+  <h3>Undo an expansion</h3>
+  <p>Press <kbd>Delete</kbd> straight after an expansion to get your shortcut back. This doesn't apply to quills that use <code>{cursor}</code>.</p>
+  <h3>The space after a quill</h3>
+  <p>By default, Quill removes the space you type to expand a shortcut, so the text ends exactly where you want it. Return, Tab and punctuation still go through. To keep the space, turn off <b>Settings › General › Remove the space after a quill</b>.</p>
+</section>
+
+<section class="page" id="tokens">
+  <h2>Tokens and fill-in fields</h2>
+  <p class="lead">Tokens put changing details into your text. Type them, or choose <b>Insert Token</b> in the editor.</p>
+  <div class="card table"><table>
+    <tr><th>Token</th><th>What Quill types</th></tr>
+    <tr><td><code>{date}</code></td><td>Today's date, such as 24 December 2026</td></tr>
+    <tr><td><code>{date:FORMAT}</code></td><td>The date or time in your own format (see below)</td></tr>
+    <tr><td><code>{time}</code></td><td>The current time</td></tr>
+    <tr><td><code>{clipboard}</code></td><td>The text you last copied</td></tr>
+    <tr><td><code>{cursor}</code></td><td>Nothing. The cursor lands here afterwards</td></tr>
+    <tr><td><code>{input:Name}</code></td><td>A value you enter in a small form. Use any label</td></tr>
+  </table></div>
+  <div class="split" style="grid-template-columns:1fr 76mm">
+    <div>
+      <h3>Fill-in fields</h3>
+      <p>A quill with <code>{input:…}</code> opens a form before the text goes in. Press <kbd>Tab</kbd> for the next field, <kbd>Return</kbd> to insert or <kbd>Esc</kbd> to cancel. Cancelling puts your shortcut back.</p>
+      <p>Use the same label twice and Quill asks once, then fills in both.</p>
+    </div>
+    <figure style="margin-top:7mm"><img src="fillin.png" alt="The fill-in form for thx with Name and Order fields"></figure>
+  </div>
+  <h3>Date formats</h3>
+  <div class="card table"><table>
+    <tr><th>Token</th><th>Result</th></tr>
+    <tr><td><code>{date:dd/MM/yyyy}</code></td><td>24/12/2026</td></tr>
+    <tr><td><code>{date:yyyy-MM-dd}</code></td><td>2026-12-24</td></tr>
+    <tr><td><code>{date:EEEE}</code></td><td>Thursday</td></tr>
+    <tr><td><code>{date:yyyy-MM-dd HH:mm}</code></td><td>2026-12-24 13:30</td></tr>
+  </table></div>
+</section>
+
+<section class="page" id="options">
+  <h2>Options for each quill</h2>
+  <p class="lead">Select a quill to see its options in a row under the text.</p>
+  <figure class="crop"><div style="height:19mm;overflow:hidden;border-radius:3.2mm;outline:.75px solid var(--edge)"><img src="../screenshots/snippets.png" alt="The option pills: group, expands, effect, works in and match capitals" style="width:240mm;max-width:none;margin:-119.8mm 0 0 -70mm;border-radius:0;outline:0"></div></figure>
+  <div class="card table"><table>
+    <tr><td>Group</td><td>The group the quill belongs to, if any.</td></tr>
+    <tr><td>Expands</td><td><b>After Space or Punctuation</b>, or <b>Immediately</b> when you type the last character.</td></tr>
+    <tr><td>Effect</td><td>The effect that plays, with a live preview of each one. Default uses your choice in Settings.</td></tr>
+    <tr><td>Works in</td><td>Every app, or only the apps you choose.</td></tr>
+    <tr><td>Match capitals</td><td>Also accept other capitals and copy them. <code>THX</code> gives all capitals and <code>Thx</code> starts with one.</td></tr>
+  </table></div>
+  <h3>The Edit sheet</h3>
+  <p>Double-click a quill, or right-click it and choose <b>Edit…</b>, to change everything in one place: shortcut, group, text, notes, colour and icon. Icons can be any SF Symbol or emoji. Save your own colours to use them again.</p>
+  <figure class="crop"><div style="height:76mm;overflow:hidden;border-radius:3.2mm;outline:.75px solid var(--edge)"><img src="../screenshots/appearance.png" alt="The Edit sheet for thx" style="width:170mm;margin-top:-10mm;border-radius:0;outline:0"></div></figure>
+  <p>Notes are only for you. Quill never types them, but search finds them.</p>
+</section>
+
+<section class="page" id="organise">
+  <h2>Organise and import</h2>
+  <ul>
+    <li><b>Groups.</b> Press <kbd>⇧ ⌘ N</kbd> to make one. Each has its own icon, colour and switch, and you can collapse it.</li>
+    <li><b>Reorder.</b> Drag quills to rearrange them or move them to another group. Drag a group's header to move the group.</li>
+    <li><b>Turn off.</b> Use the switch beside a quill or group. It stays in the list but stops expanding.</li>
+    <li><b>Sort and search.</b> The sort button is at the bottom of the sidebar. Search checks shortcuts, text and notes.</li>
+    <li><b>Several at once.</b> Select several quills to turn them on or off, move them or delete them together.</li>
+    <li><b>Delete a group.</b> Quill asks whether to keep its quills or delete them too.</li>
+  </ul>
+  <h3>Starter packs</h3>
+  <p>Choose <b>File › Add Starter Pack…</b>. Each pack is added as its own group, so you can switch it off or remove it at any time.</p>
+  <div class="card table"><table>
+    <tr><th>Pack</th><th>Quills</th><th>Example</th></tr>
+    <tr><td>Emoji Shortcodes</td><td>48</td><td><code>:fire:</code> becomes 🔥</td></tr>
+    <tr><td>Typo Fixes</td><td>55</td><td><code>teh</code> becomes the</td></tr>
+    <tr><td>Dates and Times</td><td>10</td><td><code>;dmy</code> becomes 24/12/2026</td></tr>
+  </table></div>
+  <h3>Bring in what you already use</h3>
+  <ul>
+    <li><b>macOS Text Replacements.</b> Choose <b>File › Import Text Replacements from macOS…</b> and pick the ones you want. You can leave them in System Settings, because Quill expands first and they won't expand twice.</li>
+    <li><b>Quills from another Mac.</b> Export with <kbd>⇧ ⌘ E</kbd>, then import the file with <kbd>⇧ ⌘ I</kbd>. Shortcuts you already have are skipped.</li>
+  </ul>
+</section>
+
+<section class="page" id="menubar">
+  <h2>Menu bar and search</h2>
+  <div class="split" style="grid-template-columns:1fr 72mm">
+    <div>
+      <p class="lead">Click Quill's icon in the menu bar to reach every quill without opening the window.</p>
+      <ul>
+        <li><b>Click a quill</b> to paste it where your cursor is. Your clipboard is put back afterwards.</li>
+        <li><b>Filter</b> with the pills: all, on, off, or one group.</li>
+        <li><b>Turn Quill off</b> with the switch at the top.</li>
+        <li><b>Pause Quill</b> for 15 minutes, for an hour, until tomorrow morning, or only in the app you're using.</li>
+        <li><b>Jump to any page</b>, or quit, from the bar along the bottom.</li>
+      </ul>
+    </div>
+    <figure><div style="height:101mm;overflow:hidden;border-radius:3.2mm;outline:.75px solid var(--edge)"><img src="panel.png" alt="The menu bar panel" style="border-radius:0;outline:0"></div></figure>
+  </div>
+  <div class="split" style="grid-template-columns:1fr 84mm">
+    <div>
+      <h3 style="margin-top:0">Search from any app</h3>
+      <p>Set a hotkey in <b>Settings › Shortcuts › Search quills</b>. The panel opens over any app. Type to search, then press <kbd>Return</kbd> to insert.</p>
+      <h3>Command palette</h3>
+      <p>Press <kbd>⌘ K</kbd> in Quill's window to run any action or jump to a quill.</p>
+    </div>
+    <figure><img src="search.png" alt="The floating search panel listing quills by use"></figure>
+  </div>
+</section>
+
+<section class="page" id="effects">
+  <h2>Effects and sound</h2>
+  <p class="lead">Effects play over the text as it lands. They never change what Quill types.</p>
+  <div class="card table"><table>
+    <tr><td>Pop Badge</td><td>A small badge shows which shortcut expanded</td></tr>
+    <tr><td>Typewriter</td><td>The text types itself out, at a speed you set</td></tr>
+    <tr><td>Highlight</td><td>A tinted highlight appears, then fades</td></tr>
+    <tr><td>Ink Underline</td><td>A brush stroke draws itself under the text</td></tr>
+    <tr><td>Fade In, Slide In, Bounce In</td><td>A glass copy of the text arrives, then melts away</td></tr>
+    <tr><td>Sparkle, Confetti, Ripple</td><td>A short burst at the cursor</td></tr>
+    <tr><td>Particle Cloud</td><td>Soft particles drift up off the text</td></tr>
+    <tr><td>Cyber</td><td>Scrambled characters decode into your text</td></tr>
+  </table></div>
+  <ul>
+    <li><b>Set your default</b> in Settings › Effects. Choose several to play them together, or <b>None</b> for no effect.</li>
+    <li><b>Give one quill its own effect</b> with the Effect pill under its text.</li>
+    <li><b>Add a sound</b> on the same Settings page. Choose any system sound and its volume.</li>
+  </ul>
+  <figure class="crop" style="width:140mm"><div style="height:46.5mm;overflow:hidden;border-radius:3.2mm;outline:.75px solid var(--edge)"><img src="effects.png" alt="The default animation tiles in Settings" style="width:140mm;margin-top:-19.5mm;border-radius:0;outline:0"></div></figure>
+  <p>If Reduce Motion is on in System Settings, only Pop Badge, Highlight and Fade In play, and they fade without moving. <b>Play animations anyway</b> brings back the rest.</p>
+</section>
+
+<section class="page" id="practice">
+  <h2>Practice, Stats and History</h2>
+  <h3 style="margin-top:0">Firing Range</h3>
+  <p>Press <kbd>⌘ R</kbd> for a page where your quills expand for real. Type a shortcut, or click one in the list to fire it, and pick an effect to try. Nothing here is saved or counted.</p>
+  <h3>Stats</h3>
+  <p>Press <kbd>⌘ 0</kbd> to see keys and time saved, your streak, busiest hours, top apps and top quills, over 7, 14 or 30 days. <b>Tidy Up</b> lists quills with a problem and ones you've never used.</p>
+  <figure><img src="../screenshots/stats.png" alt="The Stats page with keys saved, expansions, streak and a 14-day chart"></figure>
+  <h3>History</h3>
+  <p>Press <kbd>⌘ Y</kbd> for your last 300 expansions, newest first. Search them, filter by app or quill, or copy a text again. The bin button clears the list. To stop recording, turn off <b>Settings › General › Keep expansion history</b>.</p>
+</section>
+
+<section class="page" id="settings">
+  <h2>Settings</h2>
+  <p class="lead">Press <kbd>⌘ ,</kbd> for the Settings window, or click <b>Settings</b> in the tab bar for the same options.</p>
+  <div class="card table"><table>
+    <tr><td>General</td><td>Launch at login, the menu bar icon, the space after a quill, paused apps, updates, Accessibility access and history.</td></tr>
+    <tr><td>Suggestions</td><td>Show or hide the bubble and partial matches, with a preview.</td></tr>
+    <tr><td>Effects</td><td>Default effects, typing speed, Reduce Motion and sound. The Settings window calls this tab <b>Appearance</b>.</td></tr>
+    <tr><td>Shortcuts</td><td>Hotkeys that work in any app: turn Quill on or off, and search quills.</td></tr>
+    <tr><td>Backup</td><td>Daily backups, export, import and the library file.</td></tr>
+  </table></div>
+  <figure><div style="height:80mm;overflow:hidden;border-radius:3.2mm;outline:.75px solid var(--edge)"><img src="../screenshots/settings.png" alt="The General settings" style="border-radius:0;outline:0"></div></figure>
+  <h3>Pause Quill in an app</h3>
+  <p>Under <b>General › Paused Apps</b>, click <b>Add App…</b>. Quill never expands or suggests in those apps.</p>
+  <h3>Updates</h3>
+  <p>Quill checks GitHub once a day and tells you when there's a new version. Click <b>Check Now</b> to check at any time, or turn the check off.</p>
+</section>
+
+<section class="page" id="keys">
+  <h2>Keyboard shortcuts and links</h2>
+  <div class="card table"><table>
+    <tr><th>In Quill</th><th></th></tr>
+    <tr><td>New quill</td><td><kbd>⌘ N</kbd></td></tr>
+    <tr><td>Create the new quill</td><td><kbd>⌘ Return</kbd></td></tr>
+    <tr><td>New group</td><td><kbd>⇧ ⌘ N</kbd></td></tr>
+    <tr><td>Duplicate</td><td><kbd>⌘ D</kbd></td></tr>
+    <tr><td>Command palette</td><td><kbd>⌘ K</kbd></td></tr>
+    <tr><td>Stats</td><td><kbd>⌘ 0</kbd></td></tr>
+    <tr><td>History</td><td><kbd>⌘ Y</kbd></td></tr>
+    <tr><td>Firing Range</td><td><kbd>⌘ R</kbd></td></tr>
+    <tr><td>Turn expansion on or off</td><td><kbd>⇧ ⌘ P</kbd></td></tr>
+    <tr><td>Import or export quills</td><td><kbd>⇧ ⌘ I</kbd> &nbsp;<kbd>⇧ ⌘ E</kbd></td></tr>
+    <tr><td>Settings</td><td><kbd>⌘ ,</kbd></td></tr>
+  </table></div>
+  <h3>Links</h3>
+  <p>Open these from a browser, a note or a script to go straight to a page.</p>
+  <div class="card table"><table>
+    <tr><td><code>quill://library</code></td><td>Your quills</td></tr>
+    <tr><td><code>quill://stats</code></td><td>Stats</td></tr>
+    <tr><td><code>quill://history</code></td><td>History</td></tr>
+    <tr><td><code>quill://firing-range</code></td><td>Firing Range</td></tr>
+    <tr><td><code>quill://settings/backup</code></td><td>Settings, or one tab of it</td></tr>
+  </table></div>
+  <h3>Shortcuts app</h3>
+  <p>Quill adds four actions: <b>Insert Quill</b>, <b>Get Quill Text</b>, <b>Add Quill</b> and <b>Turn Quill On or Off</b>.</p>
+</section>
+
+<section class="page" id="help">
+  <h2>Privacy, backups and fixes</h2>
+  <p>Your quills and history stay on your Mac. The only network request is the daily update check, which sends nothing about you or your quills.</p>
+  <div class="card">
+    <h3>Backups</h3>
+    <p>Quill saves a copy once a day and keeps the last seven. To restore one, choose <b>Settings › Backup › Import Quills…</b> and pick the backup. Quills you still have are skipped.</p>
+    <p>Everything is in <code>~/Library/Application Support/Quill</code>.</p>
+  </div>
+  <h3>If something isn't working</h3>
+  <div class="card table"><table>
+    <tr><td style="width:52mm">Nothing expands</td><td>Check that Quill is on in the menu bar and allowed under <b>Privacy &amp; Security › Accessibility</b>. After an update, remove it there and add it again.</td></tr>
+    <tr><td>One quill doesn't expand</td><td>Check that it and its group are on, and that <b>Works in</b> includes the app. Unless Match capitals is on, type it exactly.</td></tr>
+    <tr><td>It doesn't work in one app</td><td>Look under <b>Settings › General › Paused Apps</b>.</td></tr>
+    <tr><td>No bubble in one app</td><td>Some apps don't tell Quill where the cursor is, so it hides the bubble. Expansion still works.</td></tr>
+    <tr><td>Nothing in password fields</td><td>This is by design. macOS keeps them private.</td></tr>
+    <tr><td>Effects don't play</td><td>Reduce Motion may be on. See <a href="#effects">Effects and sound</a>.</td></tr>
+    <tr><td>The menu bar icon is missing</td><td>Turn on <b>Settings › General › Show in menu bar</b>. Quill keeps a Dock icon while it's hidden.</td></tr>
+  </table></div>
+  <h3>Get help</h3>
+  <p>Report a problem on <a href="https://github.com/ajd1776/Quill-Auto-Text-Replacement/issues">GitHub</a>. Quill is free and open source under the MIT licence.</p>
+</section>
+
+<script>
+// Page footers: the section name and page number.
+document.querySelectorAll('.page:not(.cover)').forEach((page, index) => {
+  const footer = document.createElement('footer');
+  footer.innerHTML = `<span>Quill User Manual</span><span>${index + 2}</span>`;
+  page.append(footer);
+});
+</script>
+</body>
+</html>
