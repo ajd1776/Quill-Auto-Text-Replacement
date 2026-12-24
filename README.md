@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="Quill/Assets.xcassets/AppIcon.appiconset/icon_256x256.png" width="200" height="200" alt="Quill app icon: a purple pen nib with a glowing enchantment">
+  <img src="Quill/Assets.xcassets/AppIcon.appiconset/icon_256x256.png" width="200" height="200" alt="Quill app icon: a white feather quill on blue">
   <h1>Quill</h1>
   <p><b>Type a short shortcut anywhere on your Mac and get the full text.</b></p>
 
@@ -47,7 +47,7 @@ The most useful first:
 - **Fine control.** Limit a quill to certain apps, pause Quill in an app, match capitals (`EML` → ALL CAPS), drop the space after an expansion (the default) or keep it, and press Delete straight after one to undo it.
 - **Stats and History.** Keys and time saved, your streak, busiest hours, top apps and quills, a Tidy Up list, and a searchable log of recent expansions.
 - **13 effects, combinable.** Pop Badge, Typewriter, Highlight, Ink Underline, Confetti, Sparkle, Cyber and more, drawn over the text and respecting Reduce Motion. Choose one per quill from a gallery where every effect plays a live preview on that quill's own text, or several in Settings to play together.
-- **One window.** Your quills stay in the sidebar, and a floating glass tab bar switches the right-hand side between the editor, Stats, History, the Firing Range and Settings, with New and Quit.
+- **One window.** Your quills stay in the sidebar, and a floating glass tab bar switches the right-hand side between the editor, Stats, History, the Firing Range and Settings, with New and Quit. <kbd>⌘</kbd> <kbd>,</kbd> opens Settings in its own window.
 - **Keyboard first.** <kbd>⌘</kbd> <kbd>K</kbd> command palette, a global search hotkey, `quill://` links to any page, and Shortcuts app actions (Insert Quill, Get Quill Text, Add Quill, Turn Quill On/Off).
 - **Private and local.** One JSON file on your Mac with daily backups and JSON import and export. Password fields are never seen. The only network request is a daily update check against GitHub Releases.
 
@@ -96,7 +96,7 @@ The most useful first:
 | <kbd>⌘</kbd> <kbd>Y</kbd> | History |
 | <kbd>⌘</kbd> <kbd>R</kbd> | Firing Range |
 | <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>P</kbd> | Turn expansion on or off |
-| <kbd>⌘</kbd> <kbd>,</kbd> | Settings |
+| <kbd>⌘</kbd> <kbd>,</kbd> | Settings window |
 
 The global on/off and search-panel hotkeys are set in Settings › Shortcuts.
 
@@ -164,7 +164,7 @@ Debug-only launch arguments:
 
 - `-QuillSelfTest`: engine and model self-test.
 - `-QuillDemoData`: in-memory sample library, never saved.
-- `-QuillDemo <view>`: opens `library`, `stats`, `history`, `range`, `editor`, `editquill`, `appearance`, `newsnippet`, `panel`, `palette`, `welcome` (with `-QuillWelcomeStep 0`–`3`), a settings pane, `bubble`, `fillin`, or plays an effect by name.
+- `-QuillDemo <view>`: opens `library`, `stats`, `history`, `range`, `editor`, `editquill`, `appearance`, `newsnippet`, `panel`, `palette`, `welcome` (with `-QuillWelcomeStep 0`–`3`), `settings`, a settings pane by name, `bubble`, `fillin`, or plays an effect by name.
 - `-QuillDemo stage:<scene>`: plays a scripted scene for the README recordings: `hero`, `bubble`, `fillin`, `effects`, `panel` or `tour`. It prints the screen area to record.
 - `-QuillUpdateCheck`: one live update check, then quits. `-QuillFakeUpdate` simulates an available update.
 
@@ -189,7 +189,7 @@ How it works:
 | `QuillTests` | Unit tests |
 | `QuillUITests` | UI tests |
 | `Config` | `Base.xcconfig`, Info.plist additions |
-| `Tools` | Install script, icon generators |
+| `Tools` | Install script, icon generators (`app-icon.swift` draws the app icon) |
 
 </details>
 
